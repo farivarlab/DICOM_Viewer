@@ -5,9 +5,9 @@ from pydicom.uid import generate_uid
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtWidgets import QApplication
 
-from lumen.app import MainWindow
-from lumen.model import scan_paths, load_series, demo_volume
-from lumen.slice_view import Mark
+from nyxel.app import MainWindow
+from nyxel.model import scan_paths, load_series, demo_volume
+from nyxel.slice_view import Mark
 from test_imaging import write_image
 
 

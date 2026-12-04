@@ -5,7 +5,7 @@
    viewBox="0 0 32 32"
    version="1.1"
    id="svg1"
-   sodipodi:docname="lumen.svg"
+   sodipodi:docname="nyxel.svg"
    xml:space="preserve"
    inkscape:version="1.4.3 (0d15f75, 2025-12-25)"
    inkscape:export-filename="logo.png"
@@ -48,7 +48,7 @@
        empspacing="5"
        enabled="true"
        visible="true" /></sodipodi:namedview><title
-     id="title1">Lumen DICOM Viewer</title><desc
+     id="title1">Nyxel DICOM Viewer</title><desc
      id="desc1">Editable stacked image frames and a scan cross-section.</desc><rect
      id="background"
      x="1"

@@ -8,10 +8,10 @@ from pydicom.uid import ExplicitVRLittleEndian, CTImageStorage, generate_uid, RL
 from pydicom.fileset import FileSet
 from PySide6.QtCore import QPointF
 
-from lumen.colors import window_pixels, lookup_table
-from lumen.importer import import_paths
-from lumen.model import scan_paths, load_series, demo_volume
-from lumen.slice_view import angle_degrees, roi_statistics, pixel_index
+from nyxel.colors import window_pixels, lookup_table
+from nyxel.importer import import_paths
+from nyxel.model import scan_paths, load_series, demo_volume
+from nyxel.slice_view import angle_degrees, roi_statistics, pixel_index
 
 
 def write_image(path, pixels, position=None, orientation=(1, 0, 0, 0, 1, 0),
@@ -310,7 +310,7 @@ def test_roi_and_probe_use_pixel_centres():
 
 
 def test_empty_number_of_frames_is_one_frame():
-    from lumen.model import frame_count
+    from nyxel.model import frame_count
     ds = Dataset()
     assert frame_count(ds) == 1
     ds.NumberOfFrames = None

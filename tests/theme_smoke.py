@@ -3,9 +3,9 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from PySide6.QtWidgets import QApplication
-from lumen.app import MainWindow
-from lumen.model import demo_volume
-from lumen.theme import THEME_CHOICES
+from nyxel.app import MainWindow
+from nyxel.model import demo_volume
+from nyxel.theme import THEME_CHOICES
 
 app = QApplication([])
 app.setStyle("Fusion")

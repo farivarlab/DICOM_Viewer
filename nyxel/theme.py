@@ -175,8 +175,8 @@ def apply_theme_assets(app, assets):
     for role in (QPalette.ColorRole.Text, QPalette.ColorRole.ButtonText, QPalette.ColorRole.WindowText):
         palette.setColor(QPalette.ColorGroup.Disabled, role, QColor(colors["disabled"]))
     font = QFont(assets.font_family, assets.font_size)
-    app.setProperty("lumenTheme", assets.name)
-    app.setProperty("lumenThemeColors", dict(colors))
+    app.setProperty("nyxelTheme", assets.name)
+    app.setProperty("nyxelThemeColors", dict(colors))
     app.setPalette(palette)
     app.setFont(font)
     app.setStyleSheet(assets.stylesheet)

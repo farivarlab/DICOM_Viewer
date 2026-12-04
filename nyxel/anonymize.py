@@ -25,7 +25,7 @@ import tempfile
 import pydicom
 from pydicom.uid import UID, generate_uid
 
-METHOD = "Lumen basic profile: IDs, names, private tags, UIDs replaced"  # LO: at most 64 characters
+METHOD = "Nyxel basic profile: IDs, names, private tags, UIDs replaced"  # LO: at most 64 characters
 IDENTIFYING = frozenset({
     "AccessionNumber", "AdditionalPatientHistory", "AdmissionID", "BranchOfService", "ContentCreatorName",
     "CountryOfResidence", "CurrentPatientLocation", "DeviceSerialNumber", "EthnicGroup", "InstitutionAddress",
@@ -112,7 +112,7 @@ def export_deidentified(paths, destination, pseudonym="ANONYMOUS", keep_dates=Fa
     if not paths:
         raise ValueError("The series has no DICOM files to export.")
     deidentifier = Deidentifier(pseudonym, keep_dates, keep_demographics)
-    staging = Path(tempfile.mkdtemp(prefix=".lumen-deidentify-", dir=destination.parent))
+    staging = Path(tempfile.mkdtemp(prefix=".nyxel-deidentify-", dir=destination.parent))
     burned = 0
     try:
         written = []

@@ -2,7 +2,7 @@
 import numpy as np
 from PIL import Image
 
-from lumen.movie import MAX_FRAMES, movie_positions, save_gif
+from nyxel.movie import MAX_FRAMES, movie_positions, save_gif
 from test_workflow import app, window, study, install
 
 
@@ -25,7 +25,7 @@ def test_viewer_exports_every_slice_and_restores_the_view(window, study, app, tm
     window.change_window(400, -974)  # the fixture's -1024…-924 HU would all be black at the default window
     window.slider_changed(1)
     output = tmp_path / "slices.gif"
-    monkeypatch.setattr("lumen.app.QFileDialog.getSaveFileName", lambda *args, **kwargs: (str(output), "GIF"))
+    monkeypatch.setattr("nyxel.app.QFileDialog.getSaveFileName", lambda *args, **kwargs: (str(output), "GIF"))
     window.export_movie()
     with Image.open(output) as image:
         assert image.n_frames == 3

@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from lumen.browser import CaseBrowser, ROLE, PAGE_SIZE
-from lumen.model import FileInfo, FrameReference, Series
+from nyxel.browser import CaseBrowser, ROLE, PAGE_SIZE
+from nyxel.model import FileInfo, FrameReference, Series
 
 
 @pytest.fixture(scope="module")

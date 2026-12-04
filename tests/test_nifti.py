@@ -5,9 +5,9 @@ import nibabel as nib
 import pytest
 from pydicom.uid import generate_uid
 
-from lumen.importer import import_paths
-from lumen.model import load_series, scan_paths
-from lumen.nifti import scan_nifti, load_nifti, export_nifti, scan_inputs
+from nyxel.importer import import_paths
+from nyxel.model import load_series, scan_paths
+from nyxel.nifti import scan_nifti, load_nifti, export_nifti, scan_inputs
 from test_imaging import write_image
 
 
@@ -150,14 +150,14 @@ def test_dcm2niix_conversion_preserves_calibrated_voxel_landmarks(tmp_path):
 
 
 def test_nifti_publication_rolls_back_if_commit_fails(tmp_path, monkeypatch):
-    from lumen import nifti
+    from nyxel import nifti
     source, target = tmp_path / "input.nii", tmp_path / "existing.nii.gz"
     write_nifti(source)
     target.write_bytes(b"original")
     replace = nifti.os.replace
 
     def fail_on_write(src, dst):
-        if Path(src).name.startswith(".lumen-export-"):
+        if Path(src).name.startswith(".nyxel-export-"):
             raise OSError("Simulated write failure")
         return replace(src, dst)
     monkeypatch.setattr(nifti.os, "replace", fail_on_write)
@@ -167,25 +167,25 @@ def test_nifti_publication_rolls_back_if_commit_fails(tmp_path, monkeypatch):
 
 
 def test_failed_rollback_retains_original_backup(tmp_path, monkeypatch):
-    from lumen import nifti
+    from nyxel import nifti
     source, target = tmp_path / "input.nii", tmp_path / "existing.nii.gz"
     write_nifti(source)
     target.write_bytes(b"original")
     replace = nifti.os.replace
 
     def fail_after_backup(src, dst):
-        if Path(src).name.startswith((".lumen-export-", ".lumen-backup-")):
+        if Path(src).name.startswith((".nyxel-export-", ".nyxel-backup-")):
             raise OSError("Simulated locked destination")
         return replace(src, dst)
     monkeypatch.setattr(nifti.os, "replace", fail_after_backup)
     with pytest.raises(OSError, match="Original file retained"):
         export_nifti(load_nifti(scan_nifti(source)[0]), target, overwrite=True)
-    backups = list(tmp_path.glob(".lumen-backup-*"))
+    backups = list(tmp_path.glob(".nyxel-backup-*"))
     assert len(backups) == 1 and backups[0].read_bytes() == b"original"
 
 
 def test_new_export_does_not_replace_an_unrelated_sidecar(tmp_path):
-    from lumen.nifti import _publish
+    from nyxel.nifti import _publish
     output = tmp_path / "staged"
     output.mkdir()
     for name in ("volume.nii.gz", "volume.json"):
@@ -214,7 +214,7 @@ def test_unreadable_nifti_opened_alone_reports_why(tmp_path):
 
 
 def test_confirmed_overwrite_replaces_every_output_of_the_earlier_export(tmp_path):
-    from lumen.nifti import _publish
+    from nyxel.nifti import _publish
     output = tmp_path / "staged"
     output.mkdir()
     names = ("volume.nii.gz", "volume.json", "volume_e2.nii.gz", "volume_e2.json")

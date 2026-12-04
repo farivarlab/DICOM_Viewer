@@ -2,8 +2,8 @@
 import nibabel as nib
 import numpy as np
 
-from lumen import nifti
-from lumen.nifti import load_nifti, scan_nifti
+from nyxel import nifti
+from nyxel.nifti import load_nifti, scan_nifti
 from test_app_audit import wait_for_idle
 from test_workflow import app, window
 

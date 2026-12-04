@@ -8,9 +8,9 @@ from pydicom.dataset import Dataset
 from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lumen.app import MainWindow
-from lumen.model import ImageVolume, Series
-from lumen.theme import STYLE
+from nyxel.app import MainWindow
+from nyxel.model import ImageVolume, Series
+from nyxel.theme import STYLE
 
 app = QApplication([])
 app.setStyle("Fusion")

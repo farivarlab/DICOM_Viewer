@@ -10,14 +10,14 @@ import subprocess
 _UPDATE_SHORTCUTS = r"""
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
-$root = $env:LUMEN_ICON_PROJECT_ROOT
-$icon = $env:LUMEN_ICON_FILE + ',0'
+$root = $env:NYXEL_ICON_PROJECT_ROOT
+$icon = $env:NYXEL_ICON_FILE + ',0'
 $target = Join-Path $root '.venv\Scripts\pythonw.exe'
 $shell = New-Object -ComObject WScript.Shell
 $updated = @()
 foreach ($file in Get-ChildItem -LiteralPath $root -Filter '*.lnk' -File) {
     $link = $shell.CreateShortcut($file.FullName)
-    if ($link.TargetPath -ine $target -or $link.Arguments -notmatch '(^|\s)-m\s+lumen(\s|$)') { continue }
+    if ($link.TargetPath -ine $target -or $link.Arguments -notmatch '(^|\s)-m\s+nyxel(\s|$)') { continue }
     if ($link.IconLocation -eq $icon) { continue }
     $link.IconLocation = $icon
     $link.Save()
@@ -45,7 +45,7 @@ def refresh_project_shortcuts(project_root, icon_path):
             return []
         result = subprocess.run(
             ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", _UPDATE_SHORTCUTS],
-            env=dict(os.environ, LUMEN_ICON_PROJECT_ROOT=str(project_root), LUMEN_ICON_FILE=str(Path(icon_path).resolve())),
+            env=dict(os.environ, NYXEL_ICON_PROJECT_ROOT=str(project_root), NYXEL_ICON_FILE=str(Path(icon_path).resolve())),
             creationflags=subprocess.CREATE_NO_WINDOW,
             capture_output=True, timeout=8, check=True,
         )
@@ -67,20 +67,20 @@ def create_project_shortcut(project_root, icon_path):
         raise FileNotFoundError("Set up the project's .venv environment before creating its shortcut.")
     command = r"""
 $ErrorActionPreference = 'Stop'
-$root = $env:LUMEN_ICON_PROJECT_ROOT
+$root = $env:NYXEL_ICON_PROJECT_ROOT
 $shell = New-Object -ComObject WScript.Shell
-$link = $shell.CreateShortcut((Join-Path $root 'Lumen DICOM Viewer.lnk'))
+$link = $shell.CreateShortcut((Join-Path $root 'Nyxel DICOM Viewer.lnk'))
 $link.TargetPath = Join-Path $root '.venv\Scripts\pythonw.exe'
-$link.Arguments = '-m lumen'
+$link.Arguments = '-m nyxel'
 $link.WorkingDirectory = $root
-$link.IconLocation = $env:LUMEN_ICON_FILE + ',0'
+$link.IconLocation = $env:NYXEL_ICON_FILE + ',0'
 $link.WindowStyle = 1
-$link.Description = 'Open Lumen DICOM Viewer without a terminal'
+$link.Description = 'Open Nyxel DICOM Viewer without a terminal'
 $link.Save()
 """
     subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-                   env=dict(os.environ, LUMEN_ICON_PROJECT_ROOT=str(root), LUMEN_ICON_FILE=str(Path(icon_path).resolve())),
+                   env=dict(os.environ, NYXEL_ICON_PROJECT_ROOT=str(root), NYXEL_ICON_FILE=str(Path(icon_path).resolve())),
                    creationflags=subprocess.CREATE_NO_WINDOW, capture_output=True, timeout=15, check=True)
-    path = root / "Lumen DICOM Viewer.lnk"
+    path = root / "Nyxel DICOM Viewer.lnk"
     _notify_shortcut(path)
     return path

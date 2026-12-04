@@ -1,6 +1,6 @@
 import numpy as np
 from PySide6.QtGui import QImage
-from lumen.slice_view import SliceView
+from nyxel.slice_view import SliceView
 from test_workflow import app
 
 

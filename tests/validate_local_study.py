@@ -18,11 +18,11 @@ from PySide6.QtGui import QImage
 from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lumen.app import MainWindow
-from lumen.browser import Target, ROLE
-from lumen.colors import lookup_table, window_pixels
-from lumen.slice_view import Mark
-from lumen.theme import STYLE
+from nyxel.app import MainWindow
+from nyxel.browser import Target, ROLE
+from nyxel.colors import lookup_table, window_pixels
+from nyxel.slice_view import Mark
+from nyxel.theme import STYLE
 
 
 def rgb(image):

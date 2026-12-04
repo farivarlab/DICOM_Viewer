@@ -19,8 +19,9 @@ from PySide6.QtCore import QPointF
 
 from .slice_view import DRAWING_TOOLS, Mark, measure
 
-DIRECTORY = ".lumen-annotations"
-FORMAT = "lumen-annotations"
+DIRECTORY = ".nyxel-annotations"
+FORMAT = "nyxel-annotations"
+READABLE_FORMATS = {FORMAT, "lumen-annotations"}  # files written before the rename to Nyxel
 VERSION = 1
 PLANES = ("Axial", "Coronal", "Sagittal")
 MEASUREMENT_COLUMNS = ("series", "view", "image", "tool", "label", "length", "angle_deg", "area",
@@ -127,7 +128,7 @@ def load(directory, data) -> dict[str, list[Mark]]:
         payload = json.loads(store_path(directory, data).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    if not isinstance(payload, dict) or payload.get("format") != FORMAT or payload.get("series") != data.series.uid:
+    if not isinstance(payload, dict) or payload.get("format") not in READABLE_FORMATS or payload.get("series") != data.series.uid:
         return {}
     marks = from_records(data, payload.get("marks"))
     if payload.get("frames") != frame_signature(data):

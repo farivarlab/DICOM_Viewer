@@ -10,11 +10,13 @@ artifacts/
 *.dcm
 *.dicom
 DICOMDIR
-.lumen-settings.ini
-.lumen-annotations/
+.nyxel-settings.ini
+.nyxel-annotations/
 *.nii
 *.nii.gz
 *.bval
 *.bvec
 .cache/
 *.lnk
+.lumen-settings.ini
+.lumen-annotations/

@@ -10,7 +10,7 @@ import argparse
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from lumen import __version__
+from nyxel import __version__
 from notices import generate_notices
 from release_info import platform_tag, runtime_digest, sha256
 
@@ -26,13 +26,13 @@ def icon_file(material):
     image = QImage(256, 256, QImage.Format.Format_ARGB32)
     image.fill(Qt.GlobalColor.transparent)
     painter = QPainter(image)
-    from lumen.branding import logo_file
+    from nyxel.branding import logo_file
     QSvgRenderer(str(logo_file())).render(painter)
     painter.end()
-    image.save(str(material / "lumen.png"))
+    image.save(str(material / "nyxel.png"))
     if WINDOWS:
-        with Image.open(material / "lumen.png") as png:
-            png.save(material / "lumen.ico", sizes=[(v, v) for v in (16, 24, 32, 48, 64, 128, 256)])
+        with Image.open(material / "nyxel.png") as png:
+            png.save(material / "nyxel.ico", sizes=[(v, v) for v in (16, 24, 32, 48, 64, 128, 256)])
 
 
 def main():
@@ -51,8 +51,8 @@ def main():
     finalize_release(material)
 
 
-RUNTIME_SOURCES = ("launch_lumen.py", "Lumen.spec", "requirements.txt", "requirements-build.txt",
-                   "lumen", "build_tools")
+RUNTIME_SOURCES = ("launch_nyxel.py", "Nyxel.spec", "requirements.txt", "requirements-build.txt",
+                   "nyxel", "build_tools")
 
 
 def git(*arguments):
@@ -79,7 +79,7 @@ def build_binaries(material):
         system_root = Path(os.environ.get("SystemRoot", r"C:\Windows"))
         env["PATH"] = os.pathsep.join((str(system_root / "System32"), str(system_root), str(Path(sys.executable).parent)))
     subprocess.run([sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean",
-                    "--workpath", str(ROOT / "build" / f"release-{__version__}"), str(ROOT / "Lumen.spec")],
+                    "--workpath", str(ROOT / "build" / f"release-{__version__}"), str(ROOT / "Nyxel.spec")],
                    cwd=ROOT, env=env, check=True)
     if fingerprint != runtime_digest(ROOT):
         raise RuntimeError("Runtime sources changed during compilation; rebuild before releasing.")
@@ -91,15 +91,15 @@ def build_binaries(material):
 
 def payload():
     """The built one-folder application."""
-    return ROOT / "dist" / (f"Lumen-{__version__}-portable-win64" if WINDOWS else f"Lumen-{__version__}-{TAG}")
+    return ROOT / "dist" / (f"Nyxel-{__version__}-portable-win64" if WINDOWS else f"Nyxel-{__version__}-{TAG}")
 
 
 def executable():
     if WINDOWS:
-        return payload() / "Lumen.exe"
+        return payload() / "Nyxel.exe"
     if MACOS:
-        return ROOT / "dist" / "Lumen.app" / "Contents" / "MacOS" / "Lumen"
-    return payload() / "Lumen"
+        return ROOT / "dist" / "Nyxel.app" / "Contents" / "MacOS" / "Nyxel"
+    return payload() / "Nyxel"
 
 
 def write_version_info(material):
@@ -107,9 +107,9 @@ def write_version_info(material):
     (material / "version_info.txt").write_text(
         f"VSVersionInfo(ffi=FixedFileInfo(filevers={version!r}, prodvers={version!r}, mask=0x3f, flags=0, OS=0x40004, fileType=1, subtype=0, date=(0,0)), "
         "kids=[StringFileInfo([StringTable('040904B0', ["
-        f"StringStruct('FileDescription','Lumen DICOM Viewer'), StringStruct('FileVersion','{__version__}'), "
-        f"StringStruct('ProductName','Lumen DICOM'), StringStruct('ProductVersion','{__version__}'), "
-        "StringStruct('OriginalFilename','Lumen.exe')])]), VarFileInfo([VarStruct('Translation',[1033,1200])])])", encoding="utf-8")
+        f"StringStruct('FileDescription','Nyxel DICOM Viewer'), StringStruct('FileVersion','{__version__}'), "
+        f"StringStruct('ProductName','Nyxel DICOM'), StringStruct('ProductVersion','{__version__}'), "
+        "StringStruct('OriginalFilename','Nyxel.exe')])]), VarFileInfo([VarStruct('Translation',[1033,1200])])])", encoding="utf-8")
 
 
 def finalize_release(material):
@@ -126,12 +126,12 @@ def finalize_release(material):
         shutil.copy2(ROOT / "LICENSE", folder / "LICENSE.txt")
     shutil.copytree(material / "THIRD_PARTY", folder / "THIRD_PARTY", dirs_exist_ok=True)
     shutil.make_archive(str(folder), "zip", root_dir=dist, base_dir=folder.name)
-    source_zip = dist / f"Lumen-{__version__}-source.zip"
+    source_zip = dist / f"Nyxel-{__version__}-source.zip"
     git("archive", "--format=zip", f"--output={source_zip}", "HEAD")
     shutil.copy2(ROOT / "PORTABLE.txt", dist / "READ-ME.txt")
     if (ROOT / "LICENSE").is_file():
         shutil.copy2(ROOT / "LICENSE", dist / "LICENSE.txt")
-    files = [dist / f"Lumen-{__version__}-win64.exe", Path(str(folder) + ".zip"), source_zip]
+    files = [dist / f"Nyxel-{__version__}-win64.exe", Path(str(folder) + ".zip"), source_zip]
     checksum = "\n".join(f"{sha256(path)}  {path.name}" for path in files) + "\n"
     (dist / "SHA256SUMS.txt").write_text(checksum, encoding="ascii")
     (dist / f"SHA256SUMS-{__version__}.txt").write_text(checksum, encoding="ascii")
@@ -143,18 +143,18 @@ def finalize_release(material):
 
 
 def finalize_unix(material, dist, folder):
-    """macOS: a zip holding Lumen.app; Linux: a tar.gz of the one-folder build. Both with notes and checksums."""
+    """macOS: a zip holding Nyxel.app; Linux: a tar.gz of the one-folder build. Both with notes and checksums."""
     notes = ROOT / "build_tools" / ("README-macos.txt" if MACOS else "README-linux.txt")
     if MACOS:
         # The signed bundle must not gain files, so notes and the licence sit beside it in the archive.
-        staging = dist / f"Lumen-{__version__}-{TAG}-package"
+        staging = dist / f"Nyxel-{__version__}-{TAG}-package"
         shutil.rmtree(staging, ignore_errors=True)
         staging.mkdir()
-        shutil.copytree(dist / "Lumen.app", staging / "Lumen.app", symlinks=True)
+        shutil.copytree(dist / "Nyxel.app", staging / "Nyxel.app", symlinks=True)
         shutil.copy2(notes, staging / "READ-ME.txt")
         shutil.copy2(ROOT / "LICENSE", staging / "LICENSE.txt")
         shutil.copy2(material / "BUILD-INFO.json", staging / "BUILD-INFO.json")
-        archive = dist / f"Lumen-{__version__}-{TAG}.zip"
+        archive = dist / f"Nyxel-{__version__}-{TAG}.zip"
         archive.unlink(missing_ok=True)
         # ditto keeps the bundle's symlinks, permissions and code signature intact.
         subprocess.run(["ditto", "-c", "-k", "--sequesterRsrc", str(staging), str(archive)], check=True)
@@ -162,7 +162,7 @@ def finalize_unix(material, dist, folder):
         shutil.copy2(notes, folder / "READ-ME.txt")
         shutil.copy2(ROOT / "LICENSE", folder / "LICENSE.txt")
         shutil.copy2(material / "BUILD-INFO.json", folder / "BUILD-INFO.json")
-        shutil.copy2(material / "lumen.png", folder / "lumen.png")
+        shutil.copy2(material / "nyxel.png", folder / "nyxel.png")
         shutil.copy2(ROOT / "build_tools" / "install-desktop-entry.sh", folder / "install-desktop-entry.sh")
         (folder / "install-desktop-entry.sh").chmod(0o755)
         archive = dist / f"{folder.name}.tar.gz"

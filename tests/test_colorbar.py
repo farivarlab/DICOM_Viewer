@@ -1,10 +1,10 @@
 import numpy as np
 import pytest
 
-from lumen.colorbar import BAR_WIDTH, window_scale
-from lumen.slice_view import SliceView
-from lumen.export_dialog import ExportDialog
-from lumen.app import MainWindow
+from nyxel.colorbar import BAR_WIDTH, window_scale
+from nyxel.slice_view import SliceView
+from nyxel.export_dialog import ExportDialog
+from nyxel.app import MainWindow
 from test_workflow import app, study, install
 
 

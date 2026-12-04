@@ -1,9 +1,9 @@
-Lumen DICOM Viewer 0.4.3 - portable Windows x64
+Nyxel DICOM Viewer 0.5.0 - portable Windows x64
 
 Choose either release:
-- Single executable: run Lumen-0.4.3-win64.exe. It extracts its runtime to your
+- Single executable: run Nyxel-0.5.0-win64.exe. It extracts its runtime to your
   Windows temporary folder at startup. No Python installation is required.
-- Portable ZIP: extract the complete folder and run Lumen.exe. Keep _internal
+- Portable ZIP: extract the complete folder and run Nyxel.exe. Keep _internal
   beside the EXE. This version starts faster and its shared libraries can be replaced.
 
 Open files/folders from the toolbar or drag them into the viewer. Ctrl+O opens
@@ -38,8 +38,8 @@ licenses remain separate. The source archive permits rebuilding with modified
 dependencies.
 
 Local automated verification (optional):
-Lumen.exe --self-test --report C:\Temp\lumen-check\report.json
-Lumen.exe --self-test --input C:\Scans\Study --report C:\Temp\lumen-check\report.json
+Nyxel.exe --self-test --report C:\Temp\nyxel-check\report.json
+Nyxel.exe --self-test --input C:\Scans\Study --report C:\Temp\nyxel-check\report.json
 
 These checks create technical JSON reports and image previews at the chosen
 report location. Original images are not modified or transmitted.

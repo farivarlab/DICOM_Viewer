@@ -2,7 +2,7 @@
 import numpy as np
 from pydicom.uid import generate_uid
 
-from lumen.model import load_series, scan_paths
+from nyxel.model import load_series, scan_paths
 from test_imaging import write_image
 from test_workflow import app, window, study, install
 

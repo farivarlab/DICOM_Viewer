@@ -217,14 +217,14 @@ def _publish(files, destination, overwrite):
     committed = False
     try:
         for source, target in zip(files, targets):
-            fd, temporary = tempfile.mkstemp(prefix=".lumen-export-", dir=destination.parent)
+            fd, temporary = tempfile.mkstemp(prefix=".nyxel-export-", dir=destination.parent)
             os.close(fd)
             temporary = Path(temporary)
             staged.append((temporary, target))
             shutil.copyfile(source, temporary)
         for temporary, target in staged:
             if target.exists():
-                fd, backup = tempfile.mkstemp(prefix=".lumen-backup-", dir=destination.parent)
+                fd, backup = tempfile.mkstemp(prefix=".nyxel-backup-", dir=destination.parent)
                 os.close(fd)
                 backup = Path(backup)
                 try:
@@ -273,7 +273,7 @@ def export_nifti(data, destination, progress=lambda _: None, overwrite=False):
         raise ValueError("Choose an export destination different from the source image.")
     if "%" in destination.name:
         raise ValueError("Choose an export filename without percent signs.")
-    with tempfile.TemporaryDirectory(prefix="lumen-nifti-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="nyxel-nifti-") as temporary:
         root = Path(temporary)
         output = root / "output"
         output.mkdir()

@@ -2,8 +2,8 @@
 import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtWidgets import QApplication, QDockWidget
-from lumen.app import MainWindow
-from lumen.model import demo_volume
+from nyxel.app import MainWindow
+from nyxel.model import demo_volume
 
 
 @pytest.mark.parametrize("panel,area", [

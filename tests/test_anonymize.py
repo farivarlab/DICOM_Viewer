@@ -5,8 +5,8 @@ import pytest
 from pydicom.dataset import Dataset
 from pydicom.uid import generate_uid
 
-from lumen.anonymize import export_deidentified
-from lumen.model import scan_paths
+from nyxel.anonymize import export_deidentified
+from nyxel.model import scan_paths
 from test_imaging import write_image
 
 
@@ -69,4 +69,4 @@ def test_existing_folder_is_refused_and_burned_in_risk_reported(tmp_path):
         export_deidentified(sorted(source.iterdir()), tmp_path / "taken")
     _, burned = export_deidentified(sorted(source.iterdir()), tmp_path / "out")
     assert burned == 2
-    assert not list(tmp_path.glob(".lumen-deidentify-*"))
+    assert not list(tmp_path.glob(".nyxel-deidentify-*"))

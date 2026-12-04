@@ -1,16 +1,18 @@
-# Lumen DICOM Viewer
+# Nyxel DICOM Viewer
 
 A local desktop viewer for Windows, macOS and Linux, built with Python, Qt (PySide6), NumPy/SciPy, pydicom, and VTK. It includes native 3D volume rendering and linked patient-coordinate MPR. All processing happens on this computer; there are no servers, accounts, or uploads. Original DICOM files are opened read only.
 
-**Status:** development release 0.4.3, including overlays, saved annotations, angled MPR, series comparison, 4D NIfTI and de-identified export. Tested on Windows with generated fixtures and a supplied 299-slice MRI series, and by the automated tests and packaged self-tests on macOS (Apple Silicon and Intel) and Linux. Portable builds include the native NIfTI converter and do not require Python to be installed.
+Nyxel was called **Lumen** until version 0.4.3. Upgrading keeps your preferences and saved annotations: the Windows installer replaces a Lumen installation in place, and `brew upgrade --cask` moves Homebrew users from the `lumen` cask to `nyxel`.
+
+**Status:** development release 0.5.0, including overlays, saved annotations, angled MPR, series comparison, 4D NIfTI and de-identified export. Tested on Windows with generated fixtures and a supplied 299-slice MRI series, and by the automated tests and packaged self-tests on macOS (Apple Silicon and Intel) and Linux. Portable builds include the native NIfTI converter and do not require Python to be installed.
 
 ## Windows installer
 
-Published downloads are listed on the **[GitHub Releases page](https://github.com/farivarlab/DICOM_Viewer/releases)**. In a release's **Assets**, choose `Lumen-<version>-Setup-win64.exe` for the installer, or the portable EXE/ZIP if you prefer to run without installation. Installers appear there after a release is published; building locally does not upload them.
+Published downloads are listed on the **[GitHub Releases page](https://github.com/farivarlab/DICOM_Viewer/releases)**. In a release's **Assets**, choose `Nyxel-<version>-Setup-win64.exe` for the installer, or the portable EXE/ZIP if you prefer to run without installation. Installers appear there after a release is published; building locally does not upload them.
 
-The installer includes Python, Qt/VTK, image codecs and the NIfTI converter. It installs for your Windows account under `%LOCALAPPDATA%\Programs\Lumen`, without an administrator prompt. It creates Start menu entries and offers an optional desktop shortcut. The installer works offline and does not take over DICOM/NIfTI file associations.
+The installer includes Python, Qt/VTK, image codecs and the NIfTI converter. It installs for your Windows account under `%LOCALAPPDATA%\Programs\Nyxel`, without an administrator prompt. It creates Start menu entries and offers an optional desktop shortcut. The installer works offline and does not take over DICOM/NIfTI file associations.
 
-To update, close Lumen and run the newer installer. It reuses the installation folder and preserves your preferences and saved annotations. To remove it, use **Windows Settings → Apps → Installed apps → Lumen DICOM Viewer → Uninstall**, or **Uninstall Lumen** in its Start menu folder. The uninstaller removes the installed program, shortcuts, its preferences and generated icon cache. It leaves image files, exports and saved annotations (`.lumen-annotations`) alone, including files you put inside the installation folder.
+To update, close Nyxel and run the newer installer. It reuses the installation folder and preserves your preferences and saved annotations. To remove it, use **Windows Settings → Apps → Installed apps → Nyxel DICOM Viewer → Uninstall**, or **Uninstall Nyxel** in its Start menu folder. The uninstaller removes the installed program, shortcuts, its preferences and generated icon cache. It leaves image files, exports and saved annotations (`.nyxel-annotations`) alone, including files you put inside the installation folder.
 
 To build the installer on Windows, install [Inno Setup 6](https://jrsoftware.org/isinfo.php) and run:
 
@@ -18,21 +20,21 @@ To build the installer on Windows, install [Inno Setup 6](https://jrsoftware.org
 .\Build-Installer.ps1
 ```
 
-This first builds the current portable release, then creates `dist/Lumen-0.4.3-Setup-win64.exe` and adds it to `dist/SHA256SUMS.txt`. To compile the installer again without rebuilding the runtime, use `-SkipPortableBuild`; the build checks that its payload still matches the current runtime sources. Use `-CompilerPath 'C:\Path\To\ISCC.exe'` for a nonstandard Inno Setup location. The uninstaller is generated and installed by Setup; it is not a separate download.
+This first builds the current portable release, then creates `dist/Nyxel-0.5.0-Setup-win64.exe` and adds it to `dist/SHA256SUMS.txt`. To compile the installer again without rebuilding the runtime, use `-SkipPortableBuild`; the build checks that its payload still matches the current runtime sources. Use `-CompilerPath 'C:\Path\To\ISCC.exe'` for a nonstandard Inno Setup location. The uninstaller is generated and installed by Setup; it is not a separate download.
 
 ## macOS (Homebrew)
 
 ```bash
-brew install --cask farivarlab/lumen/lumen
+brew install --cask farivarlab/nyxel/nyxel
 ```
 
-This installs `Lumen.app` into Applications from the GitHub release, for Apple Silicon or Intel Macs running macOS 12 or later; `brew upgrade --cask lumen` updates it and `brew uninstall --cask --zap lumen` removes it with its preferences. You can also download `Lumen-<version>-macos-arm64.zip` (Apple Silicon) or `-macos-x86_64.zip` (Intel) from the release and drag the app into Applications.
+This installs `Nyxel.app` into Applications from the GitHub release, for Apple Silicon or Intel Macs running macOS 12 or later; `brew upgrade --cask nyxel` updates it and `brew uninstall --cask --zap nyxel` removes it with its preferences. You can also download `Nyxel-<version>-macos-arm64.zip` (Apple Silicon) or `-macos-x86_64.zip` (Intel) from the release and drag the app into Applications.
 
-The app is not signed with an Apple Developer ID or notarized. The first time you open it, macOS may say it cannot verify the developer: open **System Settings → Privacy & Security** and choose **Open Anyway** for Lumen. On macOS, Lumen uses the system title bar and the menu bar at the top of the screen, and keeps preferences and saved annotations in `~/Library/Application Support/Lumen DICOM`.
+The app is not signed with an Apple Developer ID or notarized. The first time you open it, macOS may say it cannot verify the developer: open **System Settings → Privacy & Security** and choose **Open Anyway** for Nyxel. On macOS, Nyxel uses the system title bar and the menu bar at the top of the screen, and keeps preferences and saved annotations in `~/Library/Application Support/Nyxel DICOM`.
 
 ## Linux
 
-Download `Lumen-<version>-linux-x86_64.tar.gz` from the release, extract it and run `./Lumen`; `./install-desktop-entry.sh` adds it to your desktop's application menu. It needs a 64-bit desktop with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or later) and OpenGL for 3D rendering. Preferences and saved annotations are kept in `~/.config/lumen-dicom`.
+Download `Nyxel-<version>-linux-x86_64.tar.gz` from the release, extract it and run `./Nyxel`; `./install-desktop-entry.sh` adds it to your desktop's application menu. It needs a 64-bit desktop with glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or later) and OpenGL for 3D rendering. Preferences and saved annotations are kept in `~/.config/nyxel-dicom`.
 
 ## Screenshots
 
@@ -52,12 +54,12 @@ These screenshots use the built-in synthetic thorax phantom; no patient data is 
 
 ## Run from source
 
-The development environment in this workspace is already prepared. Double-click **`Lumen DICOM Viewer.lnk`** to launch without a terminal. `Run-Lumen.cmd` remains available, or run:
+The development environment in this workspace is already prepared. Double-click **`Nyxel DICOM Viewer.lnk`** to launch without a terminal. `Run-Nyxel.cmd` remains available, or run:
 
 ```powershell
-.\.venv\Scripts\python.exe -m lumen
-.\.venv\Scripts\python.exe -m lumen --demo
-.\.venv\Scripts\python.exe -m lumen 'C:\Scans\Study'
+.\.venv\Scripts\python.exe -m nyxel
+.\.venv\Scripts\python.exe -m nyxel --demo
+.\.venv\Scripts\python.exe -m nyxel 'C:\Scans\Study'
 ```
 
 For a fresh checkout, use 64-bit Python 3.12:
@@ -65,7 +67,7 @@ For a fresh checkout, use 64-bit Python 3.12:
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m lumen
+.\.venv\Scripts\python.exe -m nyxel
 ```
 
 ## Command-line tools
@@ -97,23 +99,23 @@ Run them with any Python that has pydicom, for example `.\.venv\Scripts\python.e
 
 Measurements use millimeters only when pixel spacing is present; otherwise they use pixels. ROI statistics include the pixels whose centers fall inside the outline. Marks belong to their view, image and projection. They are saved automatically and return when the series is opened again, also in later sessions; **Clear marks** removes them, including the saved copy.
 
-Saved marks live in `.lumen-annotations` beside the preferences file (next to `Lumen.exe`, or the project root when running from source), one JSON file per series. Image files are never written. The files hold image identifiers (SOP Instance UIDs and frame numbers), mark coordinates and annotation text, but no patient name, ID or dates. Marks on acquired images follow their instance, so they survive moved folders and ZIP re-extraction. Marks on reconstructed MPR planes return only when the series has exactly the same frames.
+Saved marks live in `.nyxel-annotations` beside the preferences file (next to `Nyxel.exe`, or the project root when running from source), one JSON file per series. Image files are never written. The files hold image identifiers (SOP Instance UIDs and frame numbers), mark coordinates and annotation text, but no patient name, ID or dates. Marks on acquired images follow their instance, so they survive moved folders and ZIP re-extraction. Marks on reconstructed MPR planes return only when the series has exactly the same frames.
 
 **File → Export measurements…** writes every mark of the open series to CSV: the image it was drawn on, length, angle, ROI area, mean, SD, minimum and maximum, with value and spatial units (areas are in spatial unit²). MPR marks get values once MPR has been built in the session.
 
 To delete one mark, click it or its label with a non-drawing tool (Window, Pan, Zoom or Scroll) and press **Delete**, or right-click it for a delete menu. With nothing selected, **Delete** removes the newest mark on the current image.
 
-Choose **View → Appearance → Modern light / Modern dark / Classic light / Classic dark**. These are independent local copies of RAWDATA_Viewer's JSON palettes, QSS styles and window controls; this viewer does not depend on that project's installation. Modern uses Segoe UI and Classic uses Tahoma. Modern light is the initial default. Existing light/dark preferences migrate to the matching modern preset. The moon button switches light/dark within the current family. Preferences stay in `.lumen-settings.ini`, without registry changes. Switching themes leaves image contrast, colormaps, and exports unchanged.
+Choose **View → Appearance → Modern light / Modern dark / Classic light / Classic dark**. These are independent local copies of RAWDATA_Viewer's JSON palettes, QSS styles and window controls; this viewer does not depend on that project's installation. Modern uses Segoe UI and Classic uses Tahoma. Modern light is the initial default. Existing light/dark preferences migrate to the matching modern preset. The moon button switches light/dark within the current family. Preferences stay in `.nyxel-settings.ini`, without registry changes. Switching themes leaves image contrast, colormaps, and exports unchanged.
 
-The application logo is built in (`lumen/resources/lumen.svg`) and is not user-editable; it supplies the window, title bar, taskbar, dialogs, About box and splash. Windows ICOs for shortcuts are generated from it at multiple sizes under `.cache/icons`; changed artwork gets a new icon filename so Explorer refreshes its cached image.
+The application logo is built in (`nyxel/resources/nyxel.svg`) and is not user-editable; it supplies the window, title bar, taskbar, dialogs, About box and splash. Windows ICOs for shortcuts are generated from it at multiple sizes under `.cache/icons`; changed artwork gets a new icon filename so Explorer refreshes its cached image.
 
-The Windows launch shortcut is **`Lumen DICOM Viewer.lnk`**. It points directly to `.venv/Scripts/pythonw.exe -m lumen` with this project as its working directory. After moving the project, recreate the shortcut with **`Create-Shortcut.ps1`**. Its icon refresh preserves existing launch options. Editable theme files live in `lumen/resources/themes`; **Open theme folder** and **Reload appearance assets** use the same workflow as RAWDATA_Viewer. Changes to these assets do not rebuild the existing EXE.
+The Windows launch shortcut is **`Nyxel DICOM Viewer.lnk`**. It points directly to `.venv/Scripts/pythonw.exe -m nyxel` with this project as its working directory. After moving the project, recreate the shortcut with **`Create-Shortcut.ps1`**. Its icon refresh preserves existing launch options. Editable theme files live in `nyxel/resources/themes`; **Open theme folder** and **Reload appearance assets** use the same workflow as RAWDATA_Viewer. Changes to these assets do not rebuild the existing EXE.
 
-Lumen starts maximized, keeping the Windows title bar and taskbar visible. **F11** enters full screen; pressing it again returns to the maximized window. A small splash appears before the imaging libraries load and closes when the main window is ready, without a minimum display delay. The splash follows the selected light/dark theme.
+Nyxel starts maximized, keeping the Windows title bar and taskbar visible. **F11** enters full screen; pressing it again returns to the maximized window. A small splash appears before the imaging libraries load and closes when the main window is ready, without a minimum display delay. The splash follows the selected light/dark theme.
 
 The study browser shows the DICOM series number before the modality and description, for example **12 · MR · NoiseCovariance**, and orders series numerically within each study. Image and file counts are in the tooltip. Missing series numbers are left out; the viewer does not invent them. Series numbers are searchable.
 
-Common command icons use Microsoft's [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons), distributed under the [MIT license](https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE). The subset and its license/copyright notices are included under `lumen/resources/fluent/`; each original SVG is recorded in a pinned-source checksum manifest. Help → Third-party notices links to the license. Windows font files and extracted system icons are not redistributed.
+Common command icons use Microsoft's [Fluent System Icons](https://github.com/microsoft/fluentui-system-icons), distributed under the [MIT license](https://github.com/microsoft/fluentui-system-icons/blob/main/LICENSE). The subset and its license/copyright notices are included under `nyxel/resources/fluent/`; each original SVG is recorded in a pinned-source checksum manifest. Help → Third-party notices links to the license. Windows font files and extracted system icons are not redistributed.
 
 The **Colorbar** checkbox or **View → Colorbar** toggles scalar legends in the viewing panes, and remembers the choice. The scale sits beside the image, follows its colormap, inversion and window/level, and labels modality values/units (for example HU); fractional NIfTI values retain their scale. DICOM width-one windows show a two-color threshold instead of a continuous ramp. RGB images have no scalar colorbar. In 3D, the legend follows the rendering preset's color transfer function; opacity and lighting also affect the final appearance.
 
@@ -196,17 +198,17 @@ The application does not depend on its working directory, a database, installed 
 
 The build includes Python, Qt platform/image/SVG libraries, VTK rendering modules, NumPy/SciPy, pydicom and codecs. The output directory contains:
 
-- `dist/Lumen-0.4.3-win64.exe`: single portable executable, with temporary runtime extraction at startup.
-- `dist/Lumen-0.4.3-portable-win64.zip`: extract the complete folder and run `Lumen.exe`; starts faster and keeps shared libraries replaceable.
-- `dist/Lumen-0.4.3-source.zip`: corresponding application source, build scripts and license.
+- `dist/Nyxel-0.5.0-win64.exe`: single portable executable, with temporary runtime extraction at startup.
+- `dist/Nyxel-0.5.0-portable-win64.zip`: extract the complete folder and run `Nyxel.exe`; starts faster and keeps shared libraries replaceable.
+- `dist/Nyxel-0.5.0-source.zip`: corresponding application source, build scripts and license.
 - `dist/SHA256SUMS.txt`: checksums for the release files.
 
-Build from 64-bit Python 3.12 on Windows with `Build-Portable.ps1`. It creates an isolated `.build-venv`, installs `requirements-build.txt`, generates icons/notices, and runs `Lumen.spec`. Source files and build scripts are in Git; studies, image exports, environments and binaries are ignored. The notice collector verifies pinned upstream notice checksums and does not use the network during the build. The build environment's DLL search path excludes unrelated local tools.
+Build from 64-bit Python 3.12 on Windows with `Build-Portable.ps1`. It creates an isolated `.build-venv`, installs `requirements-build.txt`, generates icons/notices, and runs `Nyxel.spec`. Source files and build scripts are in Git; studies, image exports, environments and binaries are ignored. The notice collector verifies pinned upstream notice checksums and does not use the network during the build. The build environment's DLL search path excludes unrelated local tools.
 
 Both executable forms support an opt-in self-test, for example:
 
 ```powershell
-.\Lumen.exe --self-test --input 'C:\Scans\Study' --report 'C:\Temp\LumenCheck\report.json'
+.\Nyxel.exe --self-test --input 'C:\Scans\Study' --report 'C:\Temp\NyxelCheck\report.json'
 ```
 
 The checks exercise bundled Qt/resources, metadata, calibration, image export, colorbars, MPR, native VTK rendering, codecs, DICOM-to-NIfTI conversion, and 4D NIfTI loading. Reports include `frozen: true` when run from a package. A clean environment/path launch is checked locally; testing on a separate clean Windows machine with representative GPU drivers is still recommended. Releases are unsigned development builds. Help → Third-party notices opens the included library notices and source links. The application uses the MIT license in [LICENSE](LICENSE); dependencies retain their own licenses.

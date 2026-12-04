@@ -1,9 +1,9 @@
 import time
 import nibabel as nib
 import numpy as np
-from lumen.app import MainWindow
-from lumen.colors import window_pixels
-from lumen.slice_view import roi_statistics
+from nyxel.app import MainWindow
+from nyxel.colors import window_pixels
+from nyxel.slice_view import roi_statistics
 from PySide6.QtCore import QPointF
 from test_workflow import app
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 — Unreleased
+
+### Changed
+
+- **Lumen is now Nyxel.** The name Lumen was already used by another DICOM viewer. The program, installer, downloads, macOS app and Homebrew cask are now called Nyxel (`Nyxel.exe`, `Nyxel.app`, `brew install --cask farivarlab/nyxel/nyxel`). Nothing else changed in the viewer.
+- **Upgrading from Lumen keeps your data.** On first start Nyxel renames Lumen's preferences (`.lumen-settings.ini`) and saved annotations (`.lumen-annotations`), or on macOS and Linux the `Lumen DICOM` / `lumen-dicom` data folder, and still reads annotation files Lumen wrote. Installing Nyxel over Lumen on Windows upgrades it in place, keeps its folder and replaces the Lumen Start menu and desktop shortcuts. A portable Lumen folder is not changed: copy its `.lumen-settings.ini` and `.lumen-annotations` beside `Nyxel.exe` to keep them.
+
 ## 0.4.3 — 2026-12-04
 
 ### Changed

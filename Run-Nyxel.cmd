@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0"
 if exist ".venv\Scripts\pythonw.exe" (
-    start "" ".venv\Scripts\pythonw.exe" -m lumen %*
+    start "" ".venv\Scripts\pythonw.exe" -m nyxel %*
     exit /b 0
 )
 echo Set up the development environment first. See README.md.

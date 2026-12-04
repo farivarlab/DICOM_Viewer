@@ -1,6 +1,6 @@
 """Print the Homebrew cask for a published release, from its macOS checksum files.
 
-    python build_tools/homebrew_cask.py 0.4.2 > ../homebrew-lumen/Casks/lumen.rb
+    python build_tools/homebrew_cask.py 0.4.2 > ../homebrew-nyxel/Casks/nyxel.rb
 
 The release must already carry the macOS archives and their SHA256SUMS-<version>-macos-*.txt
 files, which the "macOS and Linux builds" workflow attaches. Uses the GitHub CLI (gh).
@@ -22,7 +22,7 @@ def checksums(version):
         for path in Path(folder).iterdir():
             digest, name = path.read_text(encoding="ascii").split()
             for homebrew, arch in ARCHITECTURES.items():
-                if name == f"Lumen-{version}-macos-{arch}.zip":
+                if name == f"Nyxel-{version}-macos-{arch}.zip":
                     found[homebrew] = digest
         return found
 
@@ -36,11 +36,11 @@ def cask(version, digests):
            else f"  sha256 \"{next(iter(digests.values()))}\"\n")
     asset_arch = "#{arch}" if both else ARCHITECTURES[next(iter(digests))]
     only = "" if both else f"  depends_on arch: :{'arm64' if 'arm' in digests else 'x86_64'}\n"
-    return f'''cask "lumen" do
+    return f'''cask "nyxel" do
 {arch_lines}  version "{version}"
 {sha}
-  url "https://github.com/{REPOSITORY}/releases/download/v#{{version}}/Lumen-#{{version}}-macos-{asset_arch}.zip"
-  name "Lumen DICOM Viewer"
+  url "https://github.com/{REPOSITORY}/releases/download/v#{{version}}/Nyxel-#{{version}}-macos-{asset_arch}.zip"
+  name "Nyxel DICOM Viewer"
   desc "Offline DICOM and NIfTI viewer with MPR and 3D volume rendering"
   homepage "https://github.com/{REPOSITORY}"
 
@@ -51,14 +51,14 @@ def cask(version, digests):
 
   depends_on macos: :monterey
 {only}
-  app "Lumen.app"
+  app "Nyxel.app"
 
-  zap trash: "~/Library/Application Support/Lumen DICOM"
+  zap trash: "~/Library/Application Support/Nyxel DICOM"
 
   caveats <<~EOS
-    Lumen is not signed with an Apple Developer ID or notarized. The first time you
+    Nyxel is not signed with an Apple Developer ID or notarized. The first time you
     open it, macOS may say it cannot verify the developer: open System Settings >
-    Privacy & Security and choose "Open Anyway" for Lumen.
+    Privacy & Security and choose "Open Anyway" for Nyxel.
 
     Not For Diagnostic Use. Research and education software.
   EOS

@@ -18,7 +18,7 @@ from .windows_shortcut import refresh_project_shortcuts
 RESOURCE_DIRECTORY = Path(__file__).with_name("resources")
 PROJECT_ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else RESOURCE_DIRECTORY.parent.parent
 # The logo is part of the application and cannot be replaced by users; change it here.
-LOGO_FILE = RESOURCE_DIRECTORY / "lumen.svg"
+LOGO_FILE = RESOURCE_DIRECTORY / "nyxel.svg"
 ICON_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 
 
@@ -94,7 +94,7 @@ def set_process_identity():
             function = ctypes.WinDLL("shell32").SetCurrentProcessExplicitAppUserModelID
             function.argtypes = [ctypes.c_wchar_p]
             function.restype = ctypes.c_long
-            function("LocalImagingTools.Lumen.DICOMViewer")
+            function("LocalImagingTools.Nyxel.DICOMViewer")
         except OSError:
             pass
 
@@ -120,7 +120,7 @@ def _write_icon(path, data):
 if __name__ == "__main__":
     import argparse
     from PySide6.QtWidgets import QApplication
-    parser = argparse.ArgumentParser(description="Refresh Lumen's icon and Windows launch shortcut")
+    parser = argparse.ArgumentParser(description="Refresh Nyxel's icon and Windows launch shortcut")
     parser.add_argument("--create-shortcut", action="store_true", required=True)
     parser.parse_args()
     app = QApplication.instance() or QApplication([])

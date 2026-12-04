@@ -12,7 +12,7 @@ from .theme import load_theme, MODERN_THEMES
 
 
 def custom_frame() -> bool:
-    """Windows gets Lumen's classic caption and frame; macOS and Linux keep their native
+    """Windows gets Nyxel's classic caption and frame; macOS and Linux keep their native
     title bars, window controls and window-manager behaviour."""
     return sys.platform == "win32"
 
@@ -94,7 +94,7 @@ class ClassicTitleBar(QWidget):
         window.addAction(self.system_menu_action)
         self._set_title(window.windowTitle())
         app = QApplication.instance()
-        self.set_theme(app.property("lumenTheme") if app is not None else "light")
+        self.set_theme(app.property("nyxelTheme") if app is not None else "light")
         self._sync_state()
 
     def _button(self, name, kind, callback):
@@ -251,7 +251,7 @@ class _DockOutline(QWidget):
 
     def paintEvent(self, event):
         app = QApplication.instance()
-        colors = app.property("lumenThemeColors") or {}
+        colors = app.property("nyxelThemeColors") or {}
         color = QColor(colors.get("border", self.palette().color(QPalette.ColorRole.Mid).name()))
         painter = QPainter(self)
         painter.setPen(color)
@@ -301,7 +301,7 @@ class ClassicDockWidget(QDockWidget):
             if parent is not None:
                 self.setWindowIcon(parent.windowIcon())
             app = QApplication.instance()
-            self.floating_title_bar.set_theme(app.property("lumenTheme") if app is not None else "light")
+            self.floating_title_bar.set_theme(app.property("nyxelTheme") if app is not None else "light")
             install_native_frame(self)
         self._sync_outline()
 

@@ -6,8 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 from PySide6.QtGui import QImage, QPainter
 from PySide6.QtWidgets import QApplication
-from lumen.app import MainWindow
-from lumen.model import demo_volume
+from nyxel.app import MainWindow
+from nyxel.model import demo_volume
 
 
 def pixels(image):

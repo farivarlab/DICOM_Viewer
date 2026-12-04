@@ -48,7 +48,7 @@ def _install_caption(dialog, *, resizable=False, allow_maximize=False):
         # This leaves QFileDialog/QMessageBox's own layouts and behavior intact.
         dialog.layout().setMenuBar(dialog.title_bar)
     app = QApplication.instance()
-    dialog.title_bar.set_theme(app.property("lumenTheme") if app is not None else "light")
+    dialog.title_bar.set_theme(app.property("nyxelTheme") if app is not None else "light")
 
 
 class _PopupFilter(QObject):
@@ -90,7 +90,7 @@ class _ClassicDialogMixin:
         if self.layout() is not None and self.layout().menuBar() is not self.title_bar:
             self.layout().setMenuBar(self.title_bar)
         app = QApplication.instance()
-        self.title_bar.set_theme(app.property("lumenTheme") if app is not None else "light")
+        self.title_bar.set_theme(app.property("nyxelTheme") if app is not None else "light")
         install_native_frame(self)
 
     def nativeEvent(self, event_type, message):

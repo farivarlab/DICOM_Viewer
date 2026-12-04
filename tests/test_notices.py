@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-_spec = importlib.util.spec_from_file_location("lumen_build_notices", ROOT / "build_tools" / "notices.py")
+_spec = importlib.util.spec_from_file_location("nyxel_build_notices", ROOT / "build_tools" / "notices.py")
 notices = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(notices)
 MANIFEST = json.loads((notices.VENDORED / "upstream_manifest.json").read_text(encoding="utf-8"))

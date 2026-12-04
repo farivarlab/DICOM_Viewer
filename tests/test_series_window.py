@@ -4,8 +4,8 @@ import pytest
 from pydicom.dataset import Dataset
 from pydicom.uid import generate_uid
 
-import lumen.model as model
-from lumen.model import ImageVolume, Series, scan_paths, load_series
+import nyxel.model as model
+from nyxel.model import ImageVolume, Series, scan_paths, load_series
 from test_imaging import write_image
 
 

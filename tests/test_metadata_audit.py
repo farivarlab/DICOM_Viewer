@@ -5,8 +5,8 @@ from pydicom.dataset import Dataset
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QTableView, QTableWidget
 
-from lumen import metadata
-from lumen.metadata import MetadataPane
+from nyxel import metadata
+from nyxel.metadata import MetadataPane
 
 
 @pytest.fixture(scope="module")

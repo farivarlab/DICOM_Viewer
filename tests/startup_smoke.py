@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QSplashScreen
-from lumen.startup import main
+from nyxel.startup import main
 
 app = QApplication([])
 output = Path("artifacts/startup")
@@ -20,7 +20,7 @@ deadline = time.monotonic() + 30
 
 def capture_splash():
     visible = [w for w in app.topLevelWidgets() if isinstance(w, QSplashScreen) and w.isVisible()]
-    report["splash_before_imaging_import"] = bool(visible) and "lumen.app" not in sys.modules
+    report["splash_before_imaging_import"] = bool(visible) and "nyxel.app" not in sys.modules
     if visible:
         visible[0].grab().save(str(output / "splash.png"))
 

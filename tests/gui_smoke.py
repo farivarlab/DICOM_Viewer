@@ -6,9 +6,9 @@ from PySide6.QtWidgets import QApplication
 from PySide6.QtGui import QPainter
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from lumen.app import MainWindow
-from lumen.model import demo_volume
-from lumen.theme import STYLE
+from nyxel.app import MainWindow
+from nyxel.model import demo_volume
+from nyxel.theme import STYLE
 
 
 app = QApplication([])

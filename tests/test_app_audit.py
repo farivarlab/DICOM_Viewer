@@ -4,9 +4,9 @@ import pytest
 from PySide6.QtCore import QPointF
 from pydicom.uid import generate_uid
 
-from lumen.browser import ROLE, Target
-from lumen.model import load_series, scan_paths
-from lumen.slice_view import roi_statistics
+from nyxel.browser import ROLE, Target
+from nyxel.model import load_series, scan_paths
+from nyxel.slice_view import roi_statistics
 from test_imaging import write_image
 from test_workflow import app, window, study, install
 

@@ -55,23 +55,23 @@ jobs:
       - name: Self-test the packaged app (Linux)
         if: runner.os == 'Linux'
         run: |
-          app=$(ls -d dist/Lumen-*-linux-*/ | head -1)
-          xvfb-run -a "${app}Lumen" --self-test --report selftest.json || { cat selftest.json; exit 1; }
+          app=$(ls -d dist/Nyxel-*-linux-*/ | head -1)
+          xvfb-run -a "${app}Nyxel" --self-test --report selftest.json || { cat selftest.json; exit 1; }
           cat selftest.json
 
       - name: Self-test the packaged app (macOS)
         if: runner.os == 'macOS'
         run: |
-          codesign --verify --deep --strict dist/Lumen.app
-          dist/Lumen.app/Contents/MacOS/Lumen --self-test --report selftest.json || { cat selftest.json; exit 1; }
+          codesign --verify --deep --strict dist/Nyxel.app
+          dist/Nyxel.app/Contents/MacOS/Nyxel --self-test --report selftest.json || { cat selftest.json; exit 1; }
           cat selftest.json
 
       - uses: actions/upload-artifact@v4
         with:
-          name: lumen-${{ runner.os }}-${{ runner.arch }}
+          name: nyxel-${{ runner.os }}-${{ runner.arch }}
           path: |
-            dist/Lumen-*-macos-*.zip
-            dist/Lumen-*-linux-*.tar.gz
+            dist/Nyxel-*-macos-*.zip
+            dist/Nyxel-*-linux-*.tar.gz
             dist/SHA256SUMS-*-*.txt
           if-no-files-found: error
 
@@ -83,5 +83,5 @@ jobs:
         # because gh rejects a literal pattern that matches nothing.
         run: |
           shopt -s nullglob
-          files=(dist/Lumen-*-macos-*.zip dist/Lumen-*-linux-*.tar.gz dist/SHA256SUMS-*-*.txt)
+          files=(dist/Nyxel-*-macos-*.zip dist/Nyxel-*-linux-*.tar.gz dist/SHA256SUMS-*-*.txt)
           gh release upload "${{ inputs.tag }}" --clobber "${files[@]}"

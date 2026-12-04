@@ -4,8 +4,8 @@ from dataclasses import replace
 import numpy as np
 import pytest
 
-from lumen import overlay
-from lumen.model import demo_volume, load_series
+from nyxel import overlay
+from nyxel.model import demo_volume, load_series
 from test_workflow import app, window, study, install
 
 

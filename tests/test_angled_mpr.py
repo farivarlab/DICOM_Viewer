@@ -5,9 +5,9 @@ import numpy as np
 import pytest
 from PySide6.QtCore import QPointF
 
-from lumen import annotation_store
-from lumen.model import demo_volume
-from lumen.slice_view import Mark
+from nyxel import annotation_store
+from nyxel.model import demo_volume
+from nyxel.slice_view import Mark
 from test_workflow import app, window, study, install
 
 

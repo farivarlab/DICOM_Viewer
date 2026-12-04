@@ -1,7 +1,7 @@
 """Assemble upstream runtime notices using only installed/vendored local files.
 
 Run with the isolated build interpreter. This module does not choose a license
-for Lumen and performs no network requests. Vendored notices retain provenance
+for Nyxel and performs no network requests. Vendored notices retain provenance
 in build_tools/licenses/upstream_manifest.json.
 """
 from __future__ import annotations
@@ -165,7 +165,7 @@ def generate_notices(target: Path) -> None:
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, destination)
     shutil.copyfile(manifest_file, target / "upstream_manifest.json")
-    icon_notices = Path(__file__).resolve().parents[1] / "lumen" / "resources" / "fluent"
+    icon_notices = Path(__file__).resolve().parents[1] / "nyxel" / "resources" / "fluent"
     icon_target = target / "Fluent-System-Icons"
     icon_target.mkdir(exist_ok=True)
     for name in ("LICENSE.txt", "NOTICE.txt", "README.txt", "manifest.json"):
@@ -191,7 +191,7 @@ def generate_notices(target: Path) -> None:
     lines = [
         "THIRD-PARTY RUNTIME NOTICES", "",
         "This directory records notices from the exact installed runtime packages and pinned upstream source trees.",
-        "It does not assign a license to the Lumen application. Upstream components retain their respective licenses.",
+        "It does not assign a license to the Nyxel application. Upstream components retain their respective licenses.",
         "License alternatives appearing in package metadata are upstream alternatives, not a grant of a commercial license.",
         "Upstream source trees contain notices for optional components too; retaining a notice does not imply that component is bundled.",
         "", "Installed runtime packages:",

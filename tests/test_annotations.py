@@ -5,10 +5,10 @@ import shutil
 import numpy as np
 from PySide6.QtCore import QPointF
 
-from lumen import annotation_store
-from lumen.app import MainWindow
-from lumen.model import load_series, scan_paths
-from lumen.slice_view import Mark
+from nyxel import annotation_store
+from nyxel.app import MainWindow
+from nyxel.model import load_series, scan_paths
+from nyxel.slice_view import Mark
 from test_workflow import app, window, study, install
 
 
@@ -72,7 +72,7 @@ def test_viewer_restores_marks_in_a_new_session_and_exports_measurements(window,
     view.marks_changed.emit()
     assert window._mark_save_timer.isActive()
     output = tmp_path / "measurements.csv"
-    monkeypatch.setattr("lumen.app.QFileDialog.getSaveFileName", lambda *args, **kwargs: (str(output), "CSV (*.csv)"))
+    monkeypatch.setattr("nyxel.app.QFileDialog.getSaveFileName", lambda *args, **kwargs: (str(output), "CSV (*.csv)"))
     window.export_measurements()
     with output.open(newline="", encoding="utf-8-sig") as stream:
         rows = list(csv.DictReader(stream))
@@ -94,3 +94,30 @@ def test_viewer_restores_marks_in_a_new_session_and_exports_measurements(window,
     finally:
         second.close()
         app.processEvents()
+
+
+def test_annotations_and_settings_saved_by_lumen_carry_over(study, tmp_path):
+    """Nyxel was called Lumen before 0.5.0; an upgrade keeps both files."""
+    import json
+    from nyxel.preferences import adopt_legacy
+    _, data = study
+    old = tmp_path / ".lumen-annotations"
+    annotation_store.save(old, data, marks_for(data))
+    path = annotation_store.store_path(old, data)
+    path.write_text(path.read_text(encoding="utf-8").replace('"nyxel-annotations"', '"lumen-annotations"'), encoding="utf-8")
+    assert json.loads(path.read_text(encoding="utf-8"))["format"] == "lumen-annotations"
+    (tmp_path / ".lumen-settings.ini").write_text("[appearance]\ntheme=cockpit\n", encoding="utf-8")
+    adopt_legacy(tmp_path)
+    assert not old.exists() and not (tmp_path / ".lumen-settings.ini").exists()
+    assert "cockpit" in (tmp_path / ".nyxel-settings.ini").read_text(encoding="utf-8")
+    restored = annotation_store.load(tmp_path / annotation_store.DIRECTORY, data)
+    assert describe(restored) == describe(marks_for(data))
+
+
+def test_existing_nyxel_files_are_never_replaced_by_lumen_ones(tmp_path):
+    from nyxel.preferences import adopt_legacy
+    (tmp_path / ".lumen-settings.ini").write_text("old", encoding="utf-8")
+    (tmp_path / ".nyxel-settings.ini").write_text("new", encoding="utf-8")
+    adopt_legacy(tmp_path)
+    assert (tmp_path / ".nyxel-settings.ini").read_text(encoding="utf-8") == "new"
+    assert (tmp_path / ".lumen-settings.ini").exists()

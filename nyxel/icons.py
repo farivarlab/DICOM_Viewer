@@ -138,7 +138,7 @@ ACTION_ICONS = {
     "Full screen": "fullscreen", "Window": "window", "Pan": "pan", "Zoom": "zoom",
     "Scroll": "scroll", "Crosshair": "crosshair", "Length": "length", "Rectangle": "rectangle",
     "Ellipse": "ellipse", "Angle": "angle", "Arrow": "arrow", "Text": "text", "Exit": "exit",
-    "Controls": "help", "About Lumen": "info",
+    "Controls": "help", "About Nyxel": "info",
     "Third-party notices": "info",
     "Light theme": "sun", "Dark theme": "moon",
     "Export NIfTI…": "export", "Export measurements…": "export", "Export de-identified DICOM…": "export",

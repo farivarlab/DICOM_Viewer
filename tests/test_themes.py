@@ -1,8 +1,8 @@
 import numpy as np
 from PySide6.QtGui import QPalette
 
-from lumen.app import MainWindow
-from lumen.theme import apply_theme
+from nyxel.app import MainWindow
+from nyxel.theme import apply_theme
 from test_workflow import app, study, install
 
 

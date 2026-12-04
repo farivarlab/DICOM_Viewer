@@ -4,7 +4,7 @@ import pytest
 from pydicom.dataset import Dataset
 from pydicom.uid import generate_uid
 
-from lumen.model import scan_paths, load_series, functional
+from nyxel.model import scan_paths, load_series, functional
 from test_imaging import write_image
 
 
@@ -168,7 +168,7 @@ def test_residual_obliquity_keeps_the_native_volume(tmp_path):
 
 def test_oblique_reconstruction_in_slabs_matches_one_pass_and_can_stop(monkeypatch):
     from scipy.ndimage import affine_transform
-    from lumen import model
+    from nyxel import model
     source = np.random.default_rng(1).random((6, 20, 24)).astype(np.float32)
     c = 2 ** -.5
     affine = np.eye(4)

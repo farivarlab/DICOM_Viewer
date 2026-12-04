@@ -33,9 +33,9 @@ def _theme_colors(theme):
     if isinstance(theme, Mapping):
         return theme
     app = QApplication.instance()
-    if theme is None and app is not None and app.property("lumenThemeColors"):
-        return app.property("lumenThemeColors")
-    name = theme or (app.property("lumenTheme") if app is not None else None) or "cockpit"
+    if theme is None and app is not None and app.property("nyxelThemeColors"):
+        return app.property("nyxelThemeColors")
+    name = theme or (app.property("nyxelTheme") if app is not None else None) or "cockpit"
     from . import theme
     return theme.theme_colors(name)
 

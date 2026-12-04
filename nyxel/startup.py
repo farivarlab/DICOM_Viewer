@@ -25,7 +25,7 @@ def create_splash(app, theme):
     application_icon().paint(painter, 20, 25, 40, 40)
     painter.setPen(QColor(colors["text"]))
     painter.setFont(QFont(assets.font_family, assets.font_size + 3, QFont.Weight.DemiBold))
-    painter.drawText(76, 43, "Lumen DICOM Viewer")
+    painter.drawText(76, 43, "Nyxel DICOM Viewer")
     painter.setFont(QFont(assets.font_family, assets.font_size))
     painter.setPen(QColor(colors["muted"]))
     painter.drawText(76, 65, "Starting viewer…")
@@ -65,7 +65,7 @@ def main(argv=None):
         if splash is not None:
             splash.hide()
         traceback.print_exc()
-        QMessageBox.critical(None, "Unable to start Lumen", str(error))
+        QMessageBox.critical(None, "Unable to start Nyxel", str(error))
         return 1
     finally:
         if splash is not None:

@@ -16,7 +16,7 @@ def import_paths(paths, progress=lambda _: None):
             if path.suffix.lower() != ".zip":
                 expanded.append(path)
                 continue
-            folder = tempfile.TemporaryDirectory(prefix="lumen-dicom-")
+            folder = tempfile.TemporaryDirectory(prefix="nyxel-dicom-")
             temporaries.append(folder)
             root = Path(folder.name)
             with zipfile.ZipFile(path) as archive:

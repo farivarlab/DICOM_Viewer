@@ -44,7 +44,7 @@ def save_gif(frames: list[np.ndarray], path: Path, fps: float):
     palette = Image.fromarray(sample).quantize(colors=256, method=Image.Quantize.MEDIANCUT)
     images = [Image.fromarray(c).quantize(palette=palette, dither=Image.Dither.NONE) for c in canvases]
     path = Path(path)
-    fd, temporary = tempfile.mkstemp(prefix=".lumen-movie-", suffix=".gif", dir=path.parent)
+    fd, temporary = tempfile.mkstemp(prefix=".nyxel-movie-", suffix=".gif", dir=path.parent)
     os.close(fd)
     try:
         images[0].save(temporary, format="GIF", save_all=True, append_images=images[1:],

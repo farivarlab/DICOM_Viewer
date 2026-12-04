@@ -73,7 +73,7 @@ class MainWindow(QMainWindow):
             self.setWindowFlag(Qt.WindowType.FramelessWindowHint, True)
             self.setContentsMargins(3, 3, 3, 3)  # room for the drawn frame
         self.setObjectName("dicomViewer")
-        self.setWindowTitle("Lumen · DICOM Viewer")
+        self.setWindowTitle("Nyxel · DICOM Viewer")
         self.resize(1520, 960)
         self.setMinimumSize(1120, 740)
         self._create_window_chrome()
@@ -236,7 +236,7 @@ class MainWindow(QMainWindow):
         help_menu = self.menuBar().addMenu("Help")
         help_menu.addAction(self.action("Controls", self.show_help, "F1"))
         help_menu.addAction(self.action("Third-party notices", self.show_notices))
-        help_menu.addAction(self.action("About Lumen", self.show_about))
+        help_menu.addAction(self.action("About Nyxel", self.show_about))
 
     def _create_toolbar(self):
         main = QToolBar("Workspace", self)
@@ -1274,7 +1274,7 @@ class MainWindow(QMainWindow):
             self.load_time_series(then=lambda: cached_time_series(self.data.series.source_path) is not None
                                   and self.export_movie())
             return
-        path, _ = QFileDialog.getSaveFileName(self, "Export movie", "lumen-movie.gif", "Animated GIF (*.gif)")
+        path, _ = QFileDialog.getSaveFileName(self, "Export movie", "nyxel-movie.gif", "Animated GIF (*.gif)")
         if not path:
             return
         if not Path(path).suffix:
@@ -1814,8 +1814,8 @@ class MainWindow(QMainWindow):
                                colorbar_visible=self.colorbar_action.isChecked(), colorbar_available=not self.data.is_color)
         if options.exec() != QDialog.DialogCode.Accepted:
             return
-        suggested = "lumen-volume.png" if self.mode == "3D volume" else (
-            "lumen-annotated.png" if options.annotated else "lumen-unannotated.png")
+        suggested = "nyxel-volume.png" if self.mode == "3D volume" else (
+            "nyxel-annotated.png" if options.annotated else "nyxel-unannotated.png")
         path, _ = QFileDialog.getSaveFileName(self, "Export PNG", suggested, "PNG (*.png)")
         if path:
             try:
@@ -1915,10 +1915,10 @@ class MainWindow(QMainWindow):
 
     def show_about(self):
         dialog = QMessageBox(self)
-        dialog.setWindowTitle("About Lumen")
+        dialog.setWindowTitle("About Nyxel")
         dialog.setIconPixmap(application_icon().pixmap(48, 48))
         dialog.setTextFormat(Qt.TextFormat.PlainText)
-        dialog.setText(f"Lumen {__version__}\nOffline DICOM / NIfTI viewer · Python / Qt / VTK\n\n"
+        dialog.setText(f"Nyxel {__version__}\nOffline DICOM / NIfTI viewer · Python / Qt / VTK\n\n"
                        "Not For Diagnostic Use\n\n"
                        "Research and education software.\n"
                        "Input images are opened read only.\nNo networking, accounts, or uploads.")
@@ -2004,14 +2004,14 @@ class MainWindow(QMainWindow):
 
 
 def main(argv=None, splash=None):
-    parser = argparse.ArgumentParser(description="Lumen offline DICOM / NIfTI viewer")
+    parser = argparse.ArgumentParser(description="Nyxel offline DICOM / NIfTI viewer")
     parser.add_argument("paths", nargs="*", help="DICOM / NIfTI files, directories, DICOMDIR, or ZIP archives")
     parser.add_argument("--demo", action="store_true", help="Open the generated phantom")
     args = parser.parse_args(argv)
     app = QApplication.instance() or QApplication(sys.argv[:1])
-    app.setApplicationName("Lumen DICOM")
+    app.setApplicationName("Nyxel DICOM")
     app.setApplicationVersion(__version__)
-    app.setOrganizationName("Lumen")
+    app.setOrganizationName("Nyxel")
     app.setWindowIcon(application_icon())
     app.setStyle("Fusion")
     window = MainWindow()

@@ -8,11 +8,11 @@ import pytest
 from PySide6.QtWidgets import QApplication
 from PIL import Image
 
-from lumen import branding
-from lumen.app import MainWindow
-from lumen.export_dialog import ExportDialog
-from lumen.startup import create_splash
-from lumen.windows_shortcut import create_project_shortcut
+from nyxel import branding
+from nyxel.app import MainWindow
+from nyxel.export_dialog import ExportDialog
+from nyxel.startup import create_splash
+from nyxel.windows_shortcut import create_project_shortcut
 from test_workflow import app, study, install
 
 
@@ -28,7 +28,7 @@ def test_built_in_logo_identifies_every_surface_and_cannot_be_replaced(app, stud
     # A logo.svg beside the program no longer overrides the built-in one.
     monkeypatch.setattr(branding, "PROJECT_ROOT", tmp_path)
     write_logo(tmp_path / "logo.svg", "#bb3355")
-    assert branding.logo_file() == Path(branding.__file__).with_name("resources") / "lumen.svg"
+    assert branding.logo_file() == Path(branding.__file__).with_name("resources") / "nyxel.svg"
     window = MainWindow(settings_path=tmp_path / "settings.ini")
     window.show()
     install(window, study, app)
@@ -76,15 +76,15 @@ def test_windows_shortcut_follows_changed_logo_without_changing_launch_options(a
         assert image.ico.sizes() == {(n, n) for n in branding.ICON_SIZES}
     command = r"""
 $shell = New-Object -ComObject WScript.Shell
-$link = $shell.CreateShortcut($env:LUMEN_TEST_SHORTCUT)
+$link = $shell.CreateShortcut($env:NYXEL_TEST_SHORTCUT)
 @{Target=$link.TargetPath; Arguments=$link.Arguments; Icon=$link.IconLocation; WorkingDirectory=$link.WorkingDirectory} | ConvertTo-Json -Compress
 """
     import os
     result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", command],
-                            env=dict(os.environ, LUMEN_TEST_SHORTCUT=str(shortcut)),
+                            env=dict(os.environ, NYXEL_TEST_SHORTCUT=str(shortcut)),
                             creationflags=subprocess.CREATE_NO_WINDOW, capture_output=True, check=True, timeout=15)
     details = json.loads(result.stdout)
     assert Path(details["Target"]) == target
-    assert details["Arguments"] == "-m lumen"
+    assert details["Arguments"] == "-m nyxel"
     assert details["Icon"] == str(second) + ",0"
     assert Path(details["WorkingDirectory"]) == tmp_path
