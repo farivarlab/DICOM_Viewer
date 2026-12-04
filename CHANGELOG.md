@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.3 — 2026-12-04
+
+### Changed
+
+- **Logo.** The frame outlines in the logo are thicker, so the icon reads better at small sizes such as the title bar, taskbar and Dock.
+
 ## 0.4.2 — 2026-11-26
 
 ### Added
