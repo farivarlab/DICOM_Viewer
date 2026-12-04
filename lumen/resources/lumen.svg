@@ -64,7 +64,7 @@
      fill="none"
      stroke="#9ca9b8"
      stroke-width="1.5"
-     style="stroke:#9c99db;stroke-width:0.5;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
+     style="stroke:#9c99db;stroke-width:0.8;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
      sodipodi:nodetypes="ccccc" /><rect
      id="front-frame"
      x="8"
@@ -74,7 +74,7 @@
      fill="#202020"
      stroke="#dddddd"
      stroke-width="1.5"
-     style="stroke:#e7e7e8;stroke-width:0.5;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
+     style="stroke:#e7e7e8;stroke-width:0.8;stroke-linejoin:round;stroke-dasharray:none;stroke-opacity:1"
      ry="0" /><ellipse
      id="scan-outline"
      cx="17"
