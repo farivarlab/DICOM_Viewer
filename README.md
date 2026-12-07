@@ -54,7 +54,15 @@ These screenshots use the built-in synthetic thorax phantom; no patient data is 
 
 ## Run from source
 
-The development environment in this workspace is already prepared. Double-click **`Nyxel DICOM Viewer.lnk`** to launch without a terminal. `Run-Nyxel.cmd` remains available, or run:
+Use 64-bit Python 3.12. For a fresh checkout:
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m nyxel
+```
+
+Then start it with:
 
 ```powershell
 .\.venv\Scripts\python.exe -m nyxel
@@ -62,13 +70,7 @@ The development environment in this workspace is already prepared. Double-click 
 .\.venv\Scripts\python.exe -m nyxel 'C:\Scans\Study'
 ```
 
-For a fresh checkout, use 64-bit Python 3.12:
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m nyxel
-```
+On Windows, `Run-Nyxel.cmd` starts it without a terminal, and **`Create-Shortcut.ps1`** creates a **`Nyxel DICOM Viewer.lnk`** shortcut with the Nyxel icon. On macOS and Linux, use `python3.12 -m venv .venv` and `.venv/bin/python` instead.
 
 ## Command-line tools
 
@@ -95,7 +97,7 @@ Run them with any Python that has pydicom, for example `.\.venv\Scripts\python.e
 | 4D NIfTI | Volume selector and cine through time points, keeping position, zoom, layout and contrast; voxel time-course plot |
 | Overlays | Fuse another opened series or NIfTI volume over 2D and MPR panes, aligned in patient coordinates; colormap, opacity, value range, linear or nearest sampling; overlay value in the probe |
 | Metadata/export | Searchable read-only DICOM tags or NIfTI header pane, hidden by default and toggled with Ctrl+I; metadata CSV; annotated/unannotated PNG export; NIfTI series/volume export; de-identified DICOM copies; animated GIF of slices, time points or a 3D turn; clipboard; actual VTK framebuffer capture in the 3D-only layout |
-| Interface | RAWDATA_Viewer's modern/classic light and dark palettes, typography and square window controls; dark image panes; Microsoft Fluent System Icons (MIT) for common commands and original specialist-tool glyphs; maximized startup with a small loading splash; one editable SVG for application identity |
+| Interface | Modern and classic light and dark palettes, typography and square window controls shared with the companion raw-data viewer Erebix; blue highlights that match the logo; dark image panes; Microsoft Fluent System Icons (MIT) for common commands and original specialist-tool glyphs; maximized startup with a small loading splash; built-in SVG logo |
 
 Measurements use millimeters only when pixel spacing is present; otherwise they use pixels. ROI statistics include the pixels whose centers fall inside the outline. Marks belong to their view, image and projection. They are saved automatically and return when the series is opened again, also in later sessions; **Clear marks** removes them, including the saved copy.
 
@@ -105,11 +107,11 @@ Saved marks live in `.nyxel-annotations` beside the preferences file (next to `N
 
 To delete one mark, click it or its label with a non-drawing tool (Window, Pan, Zoom or Scroll) and press **Delete**, or right-click it for a delete menu. With nothing selected, **Delete** removes the newest mark on the current image.
 
-Choose **View → Appearance → Modern light / Modern dark / Classic light / Classic dark**. These are independent local copies of RAWDATA_Viewer's JSON palettes, QSS styles and window controls; this viewer does not depend on that project's installation. Modern uses Segoe UI and Classic uses Tahoma. Modern light is the initial default. Existing light/dark preferences migrate to the matching modern preset. The moon button switches light/dark within the current family. Preferences stay in `.nyxel-settings.ini`, without registry changes. Switching themes leaves image contrast, colormaps, and exports unchanged.
+Choose **View → Appearance → Modern light / Modern dark / Classic light / Classic dark**. These are independent local copies of the JSON palettes, QSS styles and window controls of [Erebix](https://github.com/farivarlab/RAWDATA_Viewer), the companion Siemens raw-data viewer; Nyxel does not depend on that project's installation. The modern themes highlight selections, hovered controls and accents in a soft blue that matches the logo's outline, with pure white (dark) or black (light) text on highlights for strong contrast. Modern uses Segoe UI and Classic uses Tahoma. Modern light is the initial default. Existing light/dark preferences migrate to the matching modern preset. The moon button switches light/dark within the current family. Preferences stay in `.nyxel-settings.ini`, without registry changes. Switching themes leaves image contrast, colormaps, and exports unchanged.
 
 The application logo is built in (`nyxel/resources/nyxel.svg`) and is not user-editable; it supplies the window, title bar, taskbar, dialogs, About box and splash. Windows ICOs for shortcuts are generated from it at multiple sizes under `.cache/icons`; changed artwork gets a new icon filename so Explorer refreshes its cached image.
 
-The Windows launch shortcut is **`Nyxel DICOM Viewer.lnk`**. It points directly to `.venv/Scripts/pythonw.exe -m nyxel` with this project as its working directory. After moving the project, recreate the shortcut with **`Create-Shortcut.ps1`**. Its icon refresh preserves existing launch options. Editable theme files live in `nyxel/resources/themes`; **Open theme folder** and **Reload appearance assets** use the same workflow as RAWDATA_Viewer. Changes to these assets do not rebuild the existing EXE.
+When running from source on Windows, **`Create-Shortcut.ps1`** creates **`Nyxel DICOM Viewer.lnk`**. It points directly to `.venv/Scripts/pythonw.exe -m nyxel` with this project as its working directory. After moving the project, run it again. Its icon refresh preserves existing launch options. Editable theme files live in `nyxel/resources/themes`; **Open theme folder** and **Reload appearance assets** work as in Erebix. Changes to these assets do not rebuild the existing EXE.
 
 Nyxel starts maximized, keeping the Windows title bar and taskbar visible. **F11** enters full screen; pressing it again returns to the maximized window. A small splash appears before the imaging libraries load and closes when the main window is ready, without a minimum display delay. The splash follows the selected light/dark theme.
 
@@ -217,7 +219,7 @@ Python is a practical starting point because VTK performs rendering in native co
 
 ## Scope and limits
 
-This is a first version of the requested local viewing tools, not complete MicroDicom feature parity. It does not yet include PACS/DICOMweb, a persistent study database, PET-CT fusion/SUV, DICOM editing/anonymization, printing, reports/PDF/video playback, external presentation states/GSPS, retired overlays embedded in unused pixel bits, arbitrary oblique-plane controls, segmentation, surface/STL export, video export, or independent multi-series comparison. Stored 60xx Overlay Data is supported in the source 2D view. VOI LUT tables, SIGMOID/LINEAR_EXACT window functions, and real-world-value mappings are not applied; current grayscale display uses DICOM LINEAR windowing after the modality transform. Only the first default window is selected; custom window/level remains available. Color data is viewed in 2D; 16-bit color is scaled for 8-bit display.
+This is a local viewing tool, not complete MicroDicom feature parity. It does not yet include PACS/DICOMweb, a persistent study database, PET-CT fusion/SUV, DICOM editing, certified de-identification (the de-identified export is a conservative subset), printing, reports/PDF/video playback, external presentation states/GSPS, retired overlays embedded in unused pixel bits, free-form oblique planes beyond tilt and rotate about the crosshair, segmentation, surface/STL export, MP4 video export (movies are animated GIFs), overlays in 3D, or series comparison in MPR layouts. Stored 60xx Overlay Data is supported in the source 2D view. VOI LUT tables, SIGMOID/LINEAR_EXACT window functions, and real-world-value mappings are not applied; current grayscale display uses DICOM LINEAR windowing after the modality transform. Only the first default window is selected; custom window/level remains available. Color data is viewed in 2D; 16-bit color is scaled for 8-bit display.
 
 Large source stacks are held in memory. Source loading is capped at 200 million samples and canonical reconstruction at approximately 100 million voxels; reconstruction may downsample to fit this limit. Cancellation is cooperative: a pixel decoder or resampling operation already in progress finishes before cancellation takes effect. Closing during import requests cancellation and closes automatically when the worker stops. Enhanced temporal/multi-echo stacks are browsed in 2D rather than separated into independent volumes. Duplicate SOP instance paths resolve to the displayed original; equal SOP instance UIDs are assumed to identify identical content. Performance and codec compatibility still need testing with representative real studies. This software is for research and education and has not been validated for diagnostic use.
 
@@ -245,4 +247,4 @@ It reads the named file and neighboring `.dcm` files, compares decoded pixels an
 
 Primary references: [MicroDicom feature list](https://www.microdicom.com/), [pydicom pixel processing](https://pydicom.github.io/pydicom/stable/guides/user/working_with_pixel_data.html), [VTK adaptive volume mapper](https://vtk.org/doc/nightly/html/classvtkSmartVolumeMapper.html), [Qt for Python](https://www.qt.io/development/qt-framework/python-bindings).
 
-NIfTI tests cover source values and LPS geometry, units, 2D/4D handling, complex-value preservation, fractional contrast, archive import, dcm2niix conversion with calibrated voxel landmarks, and export collision/rollback handling. Theme tests cover preference persistence, icon changes, and unchanged image exports. The supplied MRI was also converted to NIfTI, reopened through the UI, and checked in MPR and native 3D: canonical voxel values, 0.75 mm spacing, and spatial origin matched the DICOM source. Local numerical results are under `artifacts/nifti-validation/`; they are excluded from Git.
+NIfTI tests cover source values and LPS geometry, units, 2D/4D handling, complex-value preservation, fractional contrast, archive import, dcm2niix conversion with calibrated voxel landmarks, and export collision/rollback handling. Theme tests cover preference persistence, icon changes, unchanged image exports, and the contrast of text on highlights. The supplied MRI was also converted to NIfTI, reopened through the UI, and checked in MPR and native 3D: canonical voxel values, 0.75 mm spacing, and spatial origin matched the DICOM source. Local numerical results are under `artifacts/nifti-validation/`; they are excluded from Git.
