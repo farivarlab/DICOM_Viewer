@@ -52,7 +52,7 @@ GLYPHS = {
 
 
 _theme = "light"
-_palette = ("#323232", "#527f80", "#999999", "#18393a")
+_palette = ("#323232", "#4f65ae", "#999999", "#000000")
 _icon_specs = {}
 FLUENT_ROOT = Path(__file__).resolve().parent / "resources" / "fluent"
 FLUENT_GLYPHS = frozenset((
