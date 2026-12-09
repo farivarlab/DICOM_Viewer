@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- **Split screen.** Show 1 × 2, 1 × 3 or 2 × 2 panes from the new toolbar selector or View → Split screen. The first pane is the 2D image; each other pane shows an opened series, chosen under Display → Split screen (the 2D image's own series too, to see two places in it). Panes start with the next opened series and at the 2D image's patient position. **Scroll panes together** (L, or the link button) moves every pane when one is scrolled: series that share patient coordinates follow by position, others by the same number of images. Untick it to scroll each pane on its own. Each pane has its own window/level (right-drag), zoom and pan; extra panes hold no marks and are not included in PNG export. The split screen and Compare replace each other.
+
 ### Changed
 
 - **Blue highlights.** In the Modern dark and Modern light themes, selected rows, menu items, hovered and pressed buttons, hovered tabs, checkboxes and sliders use a soft blue that matches the outline of the logo, instead of teal. Text on these highlights is pure white (dark theme) or pure black (light theme), for a contrast of at least 10:1.

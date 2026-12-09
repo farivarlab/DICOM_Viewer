@@ -94,6 +94,7 @@ Run them with any Python that has pydicom, for example `.\.venv\Scripts\python.e
 | 3D | VTK adaptive GPU/CPU volume mapper; orbit/pan/zoom; CT tissue/bone/lung and scalar transfer presets; opacity; composite/MIP/MinIP; posterior cutaway; anatomical orientation cube |
 | DICOM annotations | Current file's patient name/ID, birth date/age/sex, study/series, institution, date/time, acquisition settings and accession in the image frame when present; stored 60xx Overlay Data with origin and frame handling; separate visibility controls |
 | Compare | A second series beside the 2D image, resampled to its patient position, with linked scrolling, zoom, pan, rotation and flips |
+| Split screen | 1 × 2, 1 × 3 or 2 × 2 panes of opened series, scrolled together (by patient position where possible) or independently |
 | 4D NIfTI | Volume selector and cine through time points, keeping position, zoom, layout and contrast; voxel time-course plot |
 | Overlays | Fuse another opened series or NIfTI volume over 2D and MPR panes, aligned in patient coordinates; colormap, opacity, value range, linear or nearest sampling; overlay value in the probe |
 | Metadata/export | Searchable read-only DICOM tags or NIfTI header pane, hidden by default and toggled with Ctrl+I; metadata CSV; annotated/unannotated PNG export; NIfTI series/volume export; de-identified DICOM copies; animated GIF of slices, time points or a 3D turn; clipboard; actual VTK framebuffer capture in the 3D-only layout |
@@ -138,6 +139,8 @@ In MPR layouts, **Tilt** turns all three planes about the left-right axis and **
 ## Comparing two series
 
 Choose **Compare → Beside** in the Display panel to show another opened series next to the 2D image. Like overlays, it is aligned through patient coordinates: each displayed pixel shows the comparison value at the same patient position, so both panes share one pixel grid. Scrolling, zoom, pan, rotation and flips are linked in both directions, while window/level (right-drag in the comparison pane) is separate. The comparison is shown in the 2D stack layout, holds no marks, and is not included in PNG export.
+
+Choose **1 × 2**, **1 × 3** or **2 × 2** in the toolbar's split-screen selector (or View → Split screen) to show several series at once on their own images. The first pane is the 2D image; pick what the others show under **Display → Split screen**, including the 2D image's own series to look at two places in it. With **Scroll panes together** (L) on, scrolling any pane moves the others: series that share patient coordinates follow by position, the rest by the same number of images, and the same series keeps its offset. Turn it off to scroll each pane independently. Window/level, zoom and pan are per pane; the extra panes hold no marks and are not included in PNG export. Split screen and Compare replace each other.
 
 ## 4D NIfTI
 

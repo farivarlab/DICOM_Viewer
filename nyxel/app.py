@@ -48,6 +48,19 @@ from .caption_icons import clear_glyph_cache
 PRESETS = {"Soft tissue": (400, 40), "Lung": (1500, -600), "Bone": (2000, 400),
            "Brain": (80, 40), "Abdomen": (350, 50), "Angiography": (700, 200)}
 PLANE_AXIS = {"Axial": 2, "Coronal": 1, "Sagittal": 0}  # index into the (x, y, z) cursor
+SPLIT_LAYOUTS = {"Single": (1, 1), "1 × 2": (1, 2), "1 × 3": (1, 3), "2 × 2": (2, 2)}  # rows, columns
+
+
+class SplitPane:
+    """A split-screen pane beside the 2D image: an opened series shown on its own acquired grid."""
+
+    def __init__(self, view):
+        self.view = view
+        self.combo = None
+        self.uid = None
+        self.volume = None
+        self.index = 0
+        self.window = None  # the pane's own width/level once the user changes it
 
 
 def label(text, name=None, wrap=False):
@@ -97,6 +110,8 @@ class MainWindow(QMainWindow):
         self._compare_cache = {}
         self.compare_window = (1., 0.)
         self._linking_views = False
+        self.split_layout = "Single"
+        self._split_reading = False  # a pane's series is being read in the background
         self._inversion_override = None
         self.cursor = [0, 0, 0]
         self.source_index = 0
@@ -186,6 +201,10 @@ class MainWindow(QMainWindow):
         self.colorbar_action.setChecked(self.settings.value("display/colorbar", True, type=bool))
         self.colorbar_action.toggled.connect(self.update_colorbars)
         self.fullscreen_action = self.action("Full screen", self.fullscreen, "F11")
+        self.split_link_action = self.action("Scroll panes together", None, "L", True)
+        self.split_link_action.setToolTip("Scroll split-screen panes together (L); untick to scroll each on its own")
+        self.split_link_action.setChecked(self.settings.value("display/split_linked", True, type=bool))
+        self.split_link_action.toggled.connect(self.set_split_linked)
         self.theme_toggle = self.action("Dark theme", self.toggle_theme, checkable=True)
         self.theme_toggle.setChecked(is_dark_theme(self.theme_name))
         self.tool_group = QActionGroup(self)
@@ -215,6 +234,18 @@ class MainWindow(QMainWindow):
         for action in (self.fit_action, self.reset_action, self.invert_action, self.rotate_action,
                        self.flip_h_action, self.flip_v_action, self.tags_action, self.colorbar_action, self.fullscreen_action):
             view_menu.addAction(action)
+        split_menu = view_menu.addMenu("Split screen")
+        self.split_menu_group = QActionGroup(self)
+        self.split_menu_actions = {}
+        for name in SPLIT_LAYOUTS:
+            action = QAction(name, self, checkable=True)
+            action.setChecked(name == self.split_layout)
+            action.triggered.connect(lambda checked, n=name: self.split_combo.setCurrentText(n))
+            self.split_menu_group.addAction(action)
+            split_menu.addAction(action)
+            self.split_menu_actions[name] = action
+        split_menu.addSeparator()
+        split_menu.addAction(self.split_link_action)
         panels_menu = view_menu.addMenu("Panels")
         panels_menu.addAction(self.browser_dock.toggleViewAction())
         panels_menu.addAction(self.display_dock.toggleViewAction())
@@ -256,6 +287,18 @@ class MainWindow(QMainWindow):
         self.mode_combo.setAccessibleName("View layout")
         self.mode_combo.currentTextChanged.connect(self.change_mode)
         main.addWidget(self.mode_combo)
+        self.split_combo = QComboBox()
+        self.split_combo.addItems(list(SPLIT_LAYOUTS))
+        for i, (rows, columns) in enumerate(SPLIT_LAYOUTS.values()):
+            self.split_combo.setItemData(i, "One pane" if rows * columns == 1 else
+                                         f"{rows} row{'s' * (rows > 1)} × {columns} columns", Qt.ItemDataRole.ToolTipRole)
+        self.split_combo.setMinimumWidth(80)
+        self.split_combo.setToolTip("Split screen: show other opened series beside the 2D image")
+        self.split_combo.setAccessibleName("Split screen")
+        self.split_combo.currentTextChanged.connect(self.change_split_layout)
+        main.addWidget(self.split_combo)
+        main.addAction(self.split_link_action)
+        main.widgetForAction(self.split_link_action).setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)
         main.addSeparator()
         for action in (self.fit_action, self.reset_action, self.rotate_action, self.flip_h_action,
                        self.flip_v_action, self.invert_action):
@@ -360,6 +403,17 @@ class MainWindow(QMainWindow):
         self.grid.addWidget(self.compare_view)
         for view in (self.views["Source"], self.compare_view):
             view.view_transformed.connect(self._link_compare_view)
+        # Split-screen panes show opened series (the 2D image's own too) on their acquired
+        # grids, each at its own image. Like the comparison they never become active and hold no marks.
+        self.split_panes = []
+        for number in (2, 3, 4):
+            pane = SplitPane(SliceView(f"Pane {number}"))
+            pane.view.hide()
+            pane.view.scrolled.connect(lambda _plane, steps, p=pane: self.scroll_split(p, steps))
+            pane.view.window_changed.connect(lambda width, level, p=pane: self.change_split_window(p, width, level))
+            pane.view.probed.connect(self.statusBar().showMessage)
+            self.grid.addWidget(pane.view)
+            self.split_panes.append(pane)
         self.volume_view = VolumeView()
         self.grid.addWidget(self.volume_view)
         self.volume_view.hide()
@@ -378,6 +432,7 @@ class MainWindow(QMainWindow):
         settings.addWidget(self._create_display_controls())
         settings.addWidget(self._create_overlay_controls())
         settings.addWidget(self._create_compare_controls())
+        settings.addWidget(self._create_split_controls())
         settings.addWidget(self._create_time_controls())
         settings.addWidget(self._create_mpr_controls())
         settings.addWidget(self._create_volume_controls())
@@ -570,6 +625,30 @@ class MainWindow(QMainWindow):
         form.addRow("Beside", self.compare_series)
         compare_settings.addLayout(form)
         return self.compare_controls
+
+    def _create_split_controls(self):
+        self.split_controls = QWidget()
+        split_settings = QVBoxLayout(self.split_controls)
+        split_settings.setContentsMargins(0, 8, 0, 0)
+        split_settings.addWidget(label("Split screen", "section"))
+        self.split_form = QFormLayout()
+        self.split_form.setSpacing(6)
+        for pane in self.split_panes:
+            pane.combo = QComboBox()
+            pane.combo.setToolTip("Opened series shown in this pane, on its own images")
+            pane.combo.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+            pane.combo.addItem("None", None)
+            pane.combo.currentIndexChanged.connect(lambda _index, p=pane: self.choose_split_series(p))
+            self.split_form.addRow(pane.view.plane, pane.combo)
+        split_settings.addLayout(self.split_form)
+        self.split_link_checkbox = QCheckBox("Scroll panes together")
+        self.split_link_checkbox.setToolTip("Linked panes follow patient position when they share it, "
+                                            "otherwise the same number of images")
+        self.split_link_checkbox.setChecked(self.split_link_action.isChecked())
+        self.split_link_checkbox.toggled.connect(self.split_link_action.setChecked)
+        split_settings.addWidget(self.split_link_checkbox)
+        self.split_controls.hide()
+        return self.split_controls
 
     def _create_time_controls(self):
         self.time_controls = QWidget()
@@ -808,8 +887,11 @@ class MainWindow(QMainWindow):
             action.setEnabled(enabled)
         self.inspector.setEnabled(enabled)
         self.mode_combo.setEnabled(enabled)
+        self.split_combo.setEnabled(enabled)
+        self.split_menu_group.setEnabled(enabled)
+        self.split_link_action.setEnabled(enabled)
         self.navigation.setEnabled(enabled)
-        for view in self.views.values():
+        for view in (*self.views.values(), *(pane.view for pane in self.split_panes)):
             view.setEnabled(enabled)
         self.volume_view.setEnabled(enabled)
         if enabled:
@@ -910,7 +992,12 @@ class MainWindow(QMainWindow):
         self.mode_combo.blockSignals(True)
         self.mode_combo.setCurrentText(self.mode)
         self.mode_combo.blockSignals(False)
+        for pane in self.split_panes:
+            if pane.volume is None:  # its series could not be read
+                pane.uid = None
         self._sync_overlay_choices()
+        if self.data is not None and self._shown_panes():
+            self.refresh_views()
 
     def finish_job(self, callback, result):
         self.end_job()
@@ -1000,6 +1087,16 @@ class MainWindow(QMainWindow):
                                       Qt.ItemDataRole.ToolTipRole)
             combo.setCurrentIndex(max(0, combo.findData(volume.series.uid if volume else None)))
             combo.blockSignals(False)
+        for pane in self.split_panes:  # a pane may also show the 2D image's series elsewhere in it
+            pane.combo.blockSignals(True)
+            pane.combo.clear()
+            pane.combo.addItem("None", None)
+            for series in sorted(self.series, key=lambda s: s.sort_key):
+                pane.combo.addItem(series.browser_label + ("  (2D image)" if series.uid == shown else ""), series.uid)
+                pane.combo.setItemData(pane.combo.count() - 1, f"{series.patient} / {series.study}\n{series.title}",
+                                       Qt.ItemDataRole.ToolTipRole)
+            pane.combo.setCurrentIndex(max(0, pane.combo.findData(pane.uid)))
+            pane.combo.blockSignals(False)
 
     def _load_other_series(self, uid, callback, error_title):
         series = next((s for s in self.series if s.uid == uid), None)
@@ -1030,6 +1127,7 @@ class MainWindow(QMainWindow):
         self._compare_cache.clear()
         if volume is not None:
             self.compare_window = (volume.width, volume.level)
+            self._set_split_layout_widgets("Single")  # the comparison takes the place of the split screen
         self._sync_overlay_choices()
         if self.data is None:
             return
@@ -1080,6 +1178,183 @@ class MainWindow(QMainWindow):
                                     other.units, spatial_unit=source.distance_unit,
                                     dicom_window=other.series.source_format == "DICOM")
         self.compare_view.set_file_annotations(other.dataset, (), reconstruction=True)
+
+    def _split_count(self):
+        rows, columns = SPLIT_LAYOUTS[self.split_layout]
+        return rows * columns
+
+    def _layout_panes(self):
+        """Split-screen panes of the chosen layout, whether or not the 2D stack is showing."""
+        return self.split_panes[:self._split_count() - 1]
+
+    def _shown_panes(self):
+        return self._layout_panes() if self.mode == "2D stack" else []
+
+    def _set_split_layout_widgets(self, layout):
+        self.split_layout = layout
+        self.split_combo.blockSignals(True)
+        self.split_combo.setCurrentText(layout)
+        self.split_combo.blockSignals(False)
+        self.split_menu_actions[layout].setChecked(True)
+        count = self._split_count()
+        for row, pane in enumerate(self.split_panes):
+            self.split_form.setRowVisible(row, row < count - 1)
+        self.split_controls.setVisible(count > 1)
+
+    def change_split_layout(self, layout):
+        """Show 1, 2, 3 or 4 panes: the 2D image and other opened series beside it."""
+        if self.busy:
+            self._set_split_layout_widgets(self.split_layout)
+            return
+        self._set_split_layout_widgets(layout)
+        if self.data is None:
+            return
+        if self._split_count() > 1:
+            if self.compare_volume is not None:  # the split screen takes the comparison's place
+                self.compare_volume = None
+                self._compare_cache.clear()
+            self._fill_split_panes()
+        self._sync_overlay_choices()
+        if self._split_count() > 1 and self.mode != "2D stack":
+            self.mode_combo.setCurrentText("2D stack")  # relays out through change_mode
+        else:
+            self.change_mode(self.mode)
+        self._load_split_panes()
+
+    def _fill_split_panes(self):
+        """Give each empty pane the next opened series after the 2D image, or the 2D image's own."""
+        ordered = [s.uid for s in sorted(self.series, key=lambda s: s.sort_key)]
+        shown = self.data.series.uid
+        start = ordered.index(shown) + 1 if shown in ordered else 0
+        candidates = ordered[start:] + ordered[:start]
+        taken = {shown} | {pane.uid for pane in self._layout_panes() if pane.uid}
+        for pane in self._layout_panes():
+            if pane.uid is None:
+                uid = next((u for u in candidates if u not in taken), shown)
+                taken.add(uid)
+                self._assign_pane(pane, uid)
+
+    def _assign_pane(self, pane, uid):
+        if pane.uid != uid:
+            pane.uid, pane.volume, pane.window = uid, None, None
+            pane.view._needs_fit = True
+
+    def choose_split_series(self, pane):
+        if self.busy:
+            self._sync_overlay_choices()
+            return
+        self._assign_pane(pane, pane.combo.currentData())
+        self._load_split_panes()
+
+    def _known_volume(self, uid):
+        if self.data is not None and self.data.series.uid == uid:
+            return self.data
+        return next((p.volume for p in self.split_panes if p.volume is not None and p.volume.series.uid == uid), None)
+
+    def _load_split_panes(self):
+        """Read the series chosen for the layout's panes, one background job at a time, then show them."""
+        if self.data is None or self.busy or not self._layout_panes():
+            return
+        for pane in self._layout_panes():
+            if pane.uid is None or pane.volume is not None:
+                continue
+            known = self._known_volume(pane.uid)
+            if known is not None:
+                self._split_loaded(pane, known, then_continue=False)
+            elif not any(s.uid == pane.uid for s in self.series):
+                pane.uid = None
+            else:
+                self._split_reading = True
+                self._load_other_series(pane.uid, lambda volume, p=pane: self._split_loaded(p, volume),
+                                        "Unable to open the series for the split screen")
+                return
+        self._sync_overlay_choices()
+        self.refresh_views()
+        if self._split_reading:  # replace the last "Decoding images" progress
+            self._split_reading = False
+            self.statusBar().showMessage(f"Split screen {self.split_layout} · " + (
+                "panes scroll together" if self.split_link_action.isChecked() else "each pane scrolls on its own"))
+
+    def _split_loaded(self, pane, volume, then_continue=True):
+        if pane.uid == volume.series.uid:  # the choice may have changed while it was read
+            pane.volume, pane.window = volume, None
+            last = len(volume.source) - 1
+            # Start at the 2D image's patient position where both have one.
+            pane.index = self._matched_index(self.data, self.source_index, 0, volume, min(self.source_index, last))
+            pane.view._needs_fit = True
+        if then_continue:
+            self._load_split_panes()
+
+    def _position_linked(self, a, b):
+        """True when two images can follow each other by patient position rather than by image number."""
+        if a is b or a.series.uid == b.series.uid:
+            return False  # the same series in two panes keeps its offset
+        if not (overlay.has_geometry(a) and overlay.has_geometry(b)) or a.geometry_unit != b.geometry_unit:
+            return False
+        frames = [getattr(v.dataset, "FrameOfReferenceUID", None) for v in (a, b)]
+        return not (all(frames) and str(frames[0]) != str(frames[1]))
+
+    def _matched_index(self, leader, index, steps, follower, current):
+        """Image of *follower* to show when *leader* moved *steps* images to *index*."""
+        last = len(follower.source) - 1
+        if self._position_linked(leader, follower):
+            rows, columns = leader.source.shape[1:3]
+            centre = leader.affine @ [(columns - 1) / 2, (rows - 1) / 2, index, 1]
+            # The follower's image whose plane passes closest to the leader's image centre.
+            return int(np.clip(round(float((np.linalg.inv(follower.affine) @ centre)[2])), 0, last))
+        return int(np.clip(current + steps, 0, last))
+
+    def _follow_split(self, leader, index, steps, moved=None):
+        """Bring the other panes along when one moved and scrolling is linked."""
+        if not self.split_link_action.isChecked():
+            return
+        for pane in self._shown_panes():
+            if pane is not moved and pane.volume is not None:
+                pane.index = self._matched_index(leader, index, steps, pane.volume, pane.index)
+        if moved is not None:
+            self.source_index = self._matched_index(leader, index, steps, self.data, self.source_index)
+
+    def scroll_split(self, pane, steps):
+        if self.data is None or pane.volume is None:
+            return
+        previous = pane.index
+        pane.index = int(np.clip(previous + steps, 0, len(pane.volume.source) - 1))
+        if pane.index != previous:
+            self._follow_split(pane.volume, pane.index, pane.index - previous, moved=pane)
+            self.refresh_views()
+
+    def set_split_linked(self, linked):
+        self.split_link_checkbox.blockSignals(True)
+        self.split_link_checkbox.setChecked(linked)
+        self.split_link_checkbox.blockSignals(False)
+        self.settings.setValue("display/split_linked", bool(linked))
+        if self._shown_panes():
+            self.statusBar().showMessage("Split-screen panes scroll together" if linked else "Each split-screen pane scrolls on its own")
+
+    def change_split_window(self, pane, width, level):
+        pane.window = (width, level)
+        if pane.volume is not None:
+            self._show_split(pane)
+
+    def _show_split(self, pane):
+        view, volume = pane.view, pane.volume
+        if volume is None:
+            view.title = view.plane
+            view.clear_image("Loading…" if pane.uid else "Choose a series under Display → Split screen")
+            return
+        index = pane.index = min(pane.index, len(volume.source) - 1)
+        image, spacing = volume.plane("Source", self.cursor, index)
+        ref = volume.reference(index)
+        width, level = pane.window or volume.frame_window(index)
+        inverted = volume.frame_inverted(index) if self._inversion_override is None else self._inversion_override
+        filename = ref.path.name if ref.path else "Demo image"
+        view.title = volume.series.title
+        subtitle = f"{index + 1} / {len(volume.source)} · {filename}" + (f" · frame {ref.frame + 1}" if ref.frame else "")
+        view.set_image(image, spacing, ("Split", view.plane, ref.path, ref.frame), width, level, self.cmap.currentText(),
+                       inverted, volume.frame_calibrated(index), subtitle, None, self._source_directions(volume, index),
+                       volume.frame_units(index), **self._display_options(volume))
+        view.set_file_annotations(volume.header(index), volume.overlay_layers(index))
+        view.set_fusion()
 
     def choose_overlay(self, _index=None):
         uid = self.overlay_series.currentData()
@@ -1360,6 +1635,9 @@ class MainWindow(QMainWindow):
             self.compare_volume = None
         self._overlay_cache.clear()
         self._compare_cache.clear()
+        for pane in self.split_panes:
+            if pane.uid == data.series.uid:
+                pane.volume = data  # one copy in memory
         self._sync_overlay_choices()
         is_dicom = data.series.source_format == "DICOM"
         self.tags_action.setText("DICOM tags" if is_dicom else "NIfTI metadata")
@@ -1421,6 +1699,7 @@ class MainWindow(QMainWindow):
             self.change_mode("2D stack")
         self._update_time_controls()
         self.statusBar().showMessage(f"{nz:,} images loaded · use the wheel, arrow keys, or image number to browse")
+        self._load_split_panes()
 
     def change_mode(self, mode):
         if self.data is None:
@@ -1452,10 +1731,10 @@ class MainWindow(QMainWindow):
         for action in self.tools.values():
             action.setEnabled(is_2d)
         self.tools["Crosshair"].setEnabled(is_2d and self.data.mpr_ready and mode != "2D stack")
-        for widget in (*self.views.values(), self.volume_view, self.compare_view):
+        for widget in (*self.views.values(), self.volume_view, self.compare_view, *(p.view for p in self.split_panes)):
             self.grid.removeWidget(widget)
             widget.hide()
-        for index in (0, 1):
+        for index in (0, 1, 2):
             self.grid.setRowStretch(index, 0)
             self.grid.setColumnStretch(index, 0)
         names = ["Source"] if mode == "2D stack" else (["Axial", "Coronal", "Sagittal"] if mode != "3D volume" else [])
@@ -1471,11 +1750,22 @@ class MainWindow(QMainWindow):
                 self.volume_view.set_volume(self.data)
                 self.volume_view._loaded_uid = id(self.data)
             QTimer.singleShot(100, self.volume_view.render)
-        comparing = mode == "2D stack" and self.compare_volume is not None
+        panes = self._shown_panes()
+        comparing = mode == "2D stack" and self.compare_volume is not None and not panes
         if comparing:
             self.grid.addWidget(self.compare_view, 0, 1, 1, 1)
             self.compare_view.show()
             self.grid.setColumnStretch(1, 1)
+        rows, columns = SPLIT_LAYOUTS[self.split_layout] if panes else (1, 1)
+        cells = [(row, column) for row in range(rows) for column in range(columns)][1:]
+        for pane, (row, column) in zip(panes, cells):
+            self.grid.addWidget(pane.view, row, column, 1, 1)
+            pane.view.show()
+        for index in range(rows):
+            self.grid.setRowStretch(index, 1)
+        for index in range(columns):
+            self.grid.setColumnStretch(index, 1)
+        self.views["Source"].title = self.data.series.title if panes else "2D image"
         self.grid.setRowStretch(0, 1)
         self.grid.setColumnStretch(0, 1)
         if len(names) > 1:
@@ -1503,7 +1793,7 @@ class MainWindow(QMainWindow):
         self.update_navigation()
 
     def fit_visible(self):
-        for view in self.views.values():
+        for view in (*self.views.values(), *(pane.view for pane in self._shown_panes())):
             if view.isVisible():
                 view.fit_image()
 
@@ -1530,6 +1820,8 @@ class MainWindow(QMainWindow):
         if self.compare_view.isVisible() and self.compare_volume is not None and overlay.has_geometry(data):
             self._show_compare()
             self._link_compare_view(self.views["Source"])
+        for pane in self._shown_panes():
+            self._show_split(pane)
         self._update_side_labels()
         self.update_navigation()
         if self.mode == "2D stack":
@@ -1564,17 +1856,22 @@ class MainWindow(QMainWindow):
         key = (name, index, slab, slab_mm)
         return key + (angles, tuple(self.cursor)) if any(angles) else key
 
-    def _display_options(self):
-        data = self.data
+    def _display_options(self, data=None):
+        data = data or self.data
         return dict(spatial_unit=data.geometry_unit if data.series.source_format != "DICOM" else None,
                     dicom_window=data.series.source_format == "DICOM")
+
+    @staticmethod
+    def _source_directions(data, index):
+        orientation = functional(data.header(index), data.reference(index).frame,
+                                 "PlaneOrientationSequence", "ImageOrientationPatient")
+        return (orientation[:3], orientation[3:]) if orientation is not None else None
 
     def _show_source(self, view, width, level):
         data, index = self.data, self.source_index
         image, spacing = self._cached_plane("Source", (id(data), index))
         ref = data.reference(index)
-        orientation = functional(data.header(index), ref.frame, "PlaneOrientationSequence", "ImageOrientationPatient")
-        directions = (orientation[:3], orientation[3:]) if orientation is not None else None
+        directions = self._source_directions(data, index)
         filename = ref.path.name if ref.path else "Demo image"
         subtitle = f"{index + 1} / {len(data.source)} · {filename}" + (f" · frame {ref.frame + 1}" if ref.frame else "")
         # Source marks follow the acquired file/frame, so they survive re-indexing
@@ -1648,7 +1945,9 @@ class MainWindow(QMainWindow):
             return
         value = int(np.clip(value, 0, self.slice_slider.maximum()))
         if self.active_view.plane == "Source":
-            self.source_index = value
+            previous, self.source_index = self.source_index, value
+            if value != previous:
+                self._follow_split(self.data, value, value - previous)
         else:
             self.cursor[PLANE_AXIS[self.active_view.plane]] = value
         self.refresh_views()
@@ -1702,6 +2001,8 @@ class MainWindow(QMainWindow):
         self.tool = name
         # The comparison holds no marks: drawing tools act as window/level there.
         self.compare_view.tool = "Window" if name in DRAWING_TOOLS or name == "Crosshair" else name
+        for pane in self.split_panes:
+            pane.view.tool = self.compare_view.tool
         for view in self.views.values():
             view.tool = name
             view.pending.clear()
@@ -1718,7 +2019,7 @@ class MainWindow(QMainWindow):
         self.refresh_views()
 
     def update_overlays(self):
-        for view in self.views.values():
+        for view in (*self.views.values(), *(pane.view for pane in self.split_panes)):
             view.show_overlays = self.overlays.isChecked()
             view.show_crosshair = self.crosshairs.isChecked()
             view.show_dicom_overlays = self.embedded_overlays.isChecked()
@@ -1739,6 +2040,9 @@ class MainWindow(QMainWindow):
             return
         for view in self.views.values():
             view.reset()
+        for pane in self.split_panes:
+            pane.window = None
+            pane.view.reset()
         self.invert_action.setChecked(self.data.inverted)
         self._inversion_override = None
         self.cmap.setCurrentIndex(0)
@@ -1795,7 +2099,7 @@ class MainWindow(QMainWindow):
 
     def update_colorbars(self, visible=None, persist=True):
         visible = self.colorbar_action.isChecked() if visible is None else bool(visible)
-        for view in self.views.values():
+        for view in (*self.views.values(), *(pane.view for pane in self.split_panes)):
             view.set_colorbar_visible(visible)
         self.volume_view.set_colorbar_visible(visible)
         if persist:
@@ -1941,6 +2245,9 @@ class MainWindow(QMainWindow):
             "Marks are saved automatically; File → Export measurements writes them as CSV.\n"
             "Display → Overlay fuses another opened series, aligned in patient coordinates;\n"
             "Display → Compare shows one beside the 2D image with linked views.\n"
+            "Split screen (toolbar or View menu): 1 × 2, 1 × 3 or 2 × 2 panes, each showing an\n"
+            "opened series chosen under Display → Split screen. L: scroll the panes together\n"
+            "(by patient position when they share it) or each on its own.\n"
             "MPR: Tilt and Rotate angle the planes about the crosshair.\n"
             "4D NIfTI: Volume selector, cine through volumes, voxel time course.\n"
             "File → Export de-identified DICOM / Export movie (GIF).\n"

@@ -231,6 +231,20 @@ class SliceView(QGraphicsView):
         if changed_size or needs_fit:
             self.fit_image(reset_orientation=needs_fit)
 
+    def clear_image(self, subtitle=""):
+        """Show an empty pane, such as a split-screen pane whose series is not chosen or still loading."""
+        self.image, self.key, self.subtitle, self.crosshair, self.directions = None, (), subtitle, None, None
+        self.item.setPixmap(QPixmap())
+        self.set_fusion()
+        for item in self.overlay_items:
+            self.scene().removeItem(item)
+        self.overlay_items.clear()
+        self.overlay_layers, self.file_information = [], ([], [])
+        self._render_key = self._annotation_key = None
+        self._needs_fit = True
+        self._sync_colorbar()
+        self.viewport().update()
+
     def refresh_pixels(self):
         if self.image is None:
             return
@@ -534,7 +548,7 @@ class SliceView(QGraphicsView):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         w, h = self.viewport().width(), self.viewport().height()
         accent = {"Source": "#a4c4e0", "Axial": "#7ec8e3", "Coronal": "#80d7ad", "Sagittal": "#e5b677",
-                  "Compare": "#c7a4e0"}[self.plane]
+                  "Compare": "#c7a4e0", "Pane 2": "#c7a4e0", "Pane 3": "#e0a4b8", "Pane 4": "#a4e0cf"}[self.plane]
         painter.setPen(QPen(QColor(accent if self.active else "#454545"), 2 if self.active else 1))
         painter.drawRect(1, 1, w - 2, h - 2)
         if self.show_overlays:

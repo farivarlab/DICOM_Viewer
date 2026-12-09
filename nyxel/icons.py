@@ -48,6 +48,7 @@ GLYPHS = {
     "image": '<rect x="3" y="3" width="18" height="18"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/>',
     "previous": '<path d="m15 4-8 8 8 8"/>',
     "next": '<path d="m9 4 8 8-8 8"/>',
+    "link": '<path d="m9 15 6-6 M11 6l2-2a4 4 0 0 1 6 0l1 1a4 4 0 0 1 0 6l-2 2 M13 18l-2 2a4 4 0 0 1-6 0l-1-1a4 4 0 0 1 0-6l2-2"/>',
 }
 
 
@@ -143,7 +144,7 @@ ACTION_ICONS = {
     "Light theme": "sun", "Dark theme": "moon",
     "Export NIfTI…": "export", "Export measurements…": "export", "Export de-identified DICOM…": "export",
     "Export movie…": "export",
-    "Colorbar": "colorbar",
+    "Colorbar": "colorbar", "Scroll panes together": "link",
     "Modern dark": "moon", "Modern light": "sun", "Classic light": "sun", "Classic dark": "moon",
     "Reload appearance assets": "reset", "Open theme folder": "folder",
 }
