@@ -92,7 +92,7 @@ Run them with any Python that has pydicom, for example `.\.venv\Scripts\python.e
 | Playback | Cine loop, 1–60 fps, single-frame and multi-frame sequences |
 | MPR | Axial, coronal, sagittal views in patient LPS coordinates; linked crosshairs; planes tilted and rotated about the crosshair; MIP, MinIP, average slabs; physical spacing; resampling of oblique acquisitions and uniformly tilted stacks |
 | 3D | VTK adaptive GPU/CPU volume mapper; orbit/pan/zoom; CT tissue/bone/lung and scalar transfer presets; opacity; composite/MIP/MinIP; posterior cutaway; anatomical orientation cube |
-| DICOM annotations | Current file's patient name/ID, birth date/age/sex, study/series, institution, date/time, acquisition settings and accession in the image frame when present; stored 60xx Overlay Data with origin and frame handling; separate visibility controls |
+| DICOM annotations | Current file's patient name/ID, birth date/age/sex, study/series, institution, date/time, acquisition settings, accession and image comments in the image frame when present; stored 60xx Overlay Data with origin and frame handling; separate visibility controls |
 | Compare | A second series beside the 2D image, resampled to its patient position, with linked scrolling, zoom, pan, rotation and flips |
 | Split screen | 1 × 2, 1 × 3 or 2 × 2 panes of opened series, scrolled together (by patient position where possible) or independently |
 | 4D NIfTI | Volume selector and cine through time points, keeping position, zoom, layout and contrast; voxel time-course plot |
