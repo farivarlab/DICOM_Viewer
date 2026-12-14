@@ -1,7 +1,7 @@
-Nyxel DICOM Viewer 0.5.0 - portable Windows x64
+Nyxel DICOM Viewer 0.6.0 - portable Windows x64
 
 Choose either release:
-- Single executable: run Nyxel-0.5.0-win64.exe. It extracts its runtime to your
+- Single executable: run Nyxel-0.6.0-win64.exe. It extracts its runtime to your
   Windows temporary folder at startup. No Python installation is required.
 - Portable ZIP: extract the complete folder and run Nyxel.exe. Keep _internal
   beside the EXE. This version starts faster and its shared libraries can be replaced.

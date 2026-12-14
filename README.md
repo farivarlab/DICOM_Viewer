@@ -4,7 +4,7 @@ A local desktop viewer for Windows, macOS and Linux, built with Python, Qt (PySi
 
 Nyxel was called **Lumen** until version 0.4.3. Upgrading keeps your preferences and saved annotations: the Windows installer replaces a Lumen installation in place, and `brew upgrade --cask` moves Homebrew users from the `lumen` cask to `nyxel`.
 
-**Status:** development release 0.5.0, including overlays, saved annotations, angled MPR, series comparison, 4D NIfTI and de-identified export. Tested on Windows with generated fixtures and a supplied 299-slice MRI series, and by the automated tests and packaged self-tests on macOS (Apple Silicon and Intel) and Linux. Portable builds include the native NIfTI converter and do not require Python to be installed.
+**Status:** development release 0.6.0, including overlays, saved annotations, angled MPR, series comparison, split screen, 4D NIfTI and de-identified export. Tested on Windows with generated fixtures and a supplied 299-slice MRI series, and by the automated tests and packaged self-tests on macOS (Apple Silicon and Intel) and Linux. Portable builds include the native NIfTI converter and do not require Python to be installed.
 
 ## Windows installer
 
@@ -20,7 +20,7 @@ To build the installer on Windows, install [Inno Setup 6](https://jrsoftware.org
 .\Build-Installer.ps1
 ```
 
-This first builds the current portable release, then creates `dist/Nyxel-0.5.0-Setup-win64.exe` and adds it to `dist/SHA256SUMS.txt`. To compile the installer again without rebuilding the runtime, use `-SkipPortableBuild`; the build checks that its payload still matches the current runtime sources. Use `-CompilerPath 'C:\Path\To\ISCC.exe'` for a nonstandard Inno Setup location. The uninstaller is generated and installed by Setup; it is not a separate download.
+This first builds the current portable release, then creates `dist/Nyxel-0.6.0-Setup-win64.exe` and adds it to `dist/SHA256SUMS.txt`. To compile the installer again without rebuilding the runtime, use `-SkipPortableBuild`; the build checks that its payload still matches the current runtime sources. Use `-CompilerPath 'C:\Path\To\ISCC.exe'` for a nonstandard Inno Setup location. The uninstaller is generated and installed by Setup; it is not a separate download.
 
 ## macOS (Homebrew)
 
@@ -203,9 +203,9 @@ The application does not depend on its working directory, a database, installed 
 
 The build includes Python, Qt platform/image/SVG libraries, VTK rendering modules, NumPy/SciPy, pydicom and codecs. The output directory contains:
 
-- `dist/Nyxel-0.5.0-win64.exe`: single portable executable, with temporary runtime extraction at startup.
-- `dist/Nyxel-0.5.0-portable-win64.zip`: extract the complete folder and run `Nyxel.exe`; starts faster and keeps shared libraries replaceable.
-- `dist/Nyxel-0.5.0-source.zip`: corresponding application source, build scripts and license.
+- `dist/Nyxel-0.6.0-win64.exe`: single portable executable, with temporary runtime extraction at startup.
+- `dist/Nyxel-0.6.0-portable-win64.zip`: extract the complete folder and run `Nyxel.exe`; starts faster and keeps shared libraries replaceable.
+- `dist/Nyxel-0.6.0-source.zip`: corresponding application source, build scripts and license.
 - `dist/SHA256SUMS.txt`: checksums for the release files.
 
 Build from 64-bit Python 3.12 on Windows with `Build-Portable.ps1`. It creates an isolated `.build-venv`, installs `requirements-build.txt`, generates icons/notices, and runs `Nyxel.spec`. Source files and build scripts are in Git; studies, image exports, environments and binaries are ignored. The notice collector verifies pinned upstream notice checksums and does not use the network during the build. The build environment's DLL search path excludes unrelated local tools.
