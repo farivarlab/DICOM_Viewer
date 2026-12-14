@@ -344,7 +344,7 @@ class SliceView(QGraphicsView):
     def wheelEvent(self, event):
         self.activated.emit(self)
         if event.modifiers() & Qt.KeyboardModifier.ControlModifier:
-            self.zoom_by(1.15 if event.angleDelta().y() > 0 else 1 / 1.15)
+            self.zoom_by(1.15 if event.angleDelta().y() > 0 else 1 / 1.15, event.position())
         else:
             self._wheel_remainder += event.angleDelta().y()
             steps = math.trunc(self._wheel_remainder / 120)
@@ -353,10 +353,23 @@ class SliceView(QGraphicsView):
                 self.scrolled.emit(self.plane, -steps)
         event.accept()
 
-    def zoom_by(self, factor):
+    def zoom_by(self, factor, anchor=None):
+        """Zoom by *factor*, keeping the point under *anchor* (viewport pixels; the centre by default) in place.
+
+        Qt's AnchorUnderMouse is not used: it follows the last position seen by
+        QGraphicsView.mouseMoveEvent, which this view overrides, so it anchored at the scene origin.
+        """
         current = max(1e-12, math.hypot(self.transform().m11(), self.transform().m12()) * min(self.spacing))
         target = min(500., max(.02, current * factor))
+        anchor = QPointF(self.viewport().rect().center()) if anchor is None else QPointF(anchor)
+        fixed = self.mapToScene(anchor.toPoint())
+        previous = self.transformationAnchor()
+        self.setTransformationAnchor(QGraphicsView.ViewportAnchor.NoAnchor)
         self.scale(target / current, target / current)
+        self.setTransformationAnchor(previous)
+        error = self.mapFromScene(fixed) - anchor.toPoint()
+        self.horizontalScrollBar().setValue(self.horizontalScrollBar().value() + error.x())
+        self.verticalScrollBar().setValue(self.verticalScrollBar().value() + error.y())
         self._auto_fit = False
 
     def mousePressEvent(self, event):
@@ -424,7 +437,7 @@ class SliceView(QGraphicsView):
             self.horizontalScrollBar().setValue(self.horizontalScrollBar().value() - delta.x())
             self.verticalScrollBar().setValue(self.verticalScrollBar().value() - delta.y())
         elif self.drag_kind == "Zoom":
-            self.zoom_by(math.exp(np.clip(-delta.y() / 130, -4, 4)))
+            self.zoom_by(math.exp(np.clip(-delta.y() / 130, -4, 4)), self._press_pos)
         elif self.drag_kind == "Scroll" and abs(delta.y()) >= 6:
             self.scrolled.emit(self.plane, int(delta.y() / 6))
         elif self.drag_kind == "Crosshair":

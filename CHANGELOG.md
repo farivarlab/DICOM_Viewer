@@ -11,6 +11,10 @@
 - **Image comments on the image.** The DICOM information text in each 2D pane now shows the file's Image Comments (0020,4000) below the series description, up to three lines; the full text stays in the metadata pane. Reconstructed MPR planes do not show it, since a comment describes one acquired image. As with the rest of this text, PNG export includes it only when *Include patient information* is ticked.
 - **Blue highlights.** In the Modern dark and Modern light themes, selected rows, menu items, hovered and pressed buttons, hovered tabs, checkboxes and sliders use a soft blue that matches the outline of the logo, instead of teal. Text on these highlights is pure white (dark theme) or pure black (light theme), for a contrast of at least 10:1.
 
+### Fixed
+
+- **Ctrl+wheel zooms at the pointer.** Zooming with Ctrl and the mouse wheel kept the image's top-left corner in place instead of the point under the pointer. It now zooms about the pointer, and the Zoom tool zooms about where the drag started.
+
 ## 0.5.0 — 2026-12-04
 
 ### Changed
